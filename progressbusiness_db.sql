@@ -1,42 +1,28 @@
--- phpMyAdmin SQL Dump
--- version 4.3.11
--- http://www.phpmyadmin.net
+-- Progress Business - schema and demo data (MySQL 8 / utf8mb4).
+-- Imported automatically by the container on first start (see docker/).
 --
--- Host: 127.0.0.1
--- Generation Time: 23 Feb 2017 pada 17.14
--- Versi Server: 5.6.24
--- PHP Version: 5.6.8
+-- Demo accounts:
+--   admin  (admin panel, /admin/)  : admin / admin123
+--   member (public site)           : demo  / demo123
+--   other sample members           : gladis, supriadi, parno / member123
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET NAMES utf8mb4;
 SET time_zone = "+00:00";
 
+DROP TABLE IF EXISTS `news_comment_tbl`;
+DROP TABLE IF EXISTS `news_tbl`;
+DROP TABLE IF EXISTS `product_tbl`;
+DROP TABLE IF EXISTS `user_tbl`;
+DROP TABLE IF EXISTS `admin_tbl`;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8 */;
-
---
--- Database: `progressbusiness_db`
---
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `news_tbl`
---
-
-CREATE TABLE IF NOT EXISTS `news_tbl` (
-  `id_news` int(10) NOT NULL,
+CREATE TABLE `news_tbl` (
+  `id_news` int NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
   `description` text NOT NULL,
   `images` varchar(50) NOT NULL,
-  `createdate` datetime NOT NULL
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=latin1;
-
---
--- Dumping data untuk tabel `news_tbl`
---
+  `createdate` datetime NOT NULL,
+  PRIMARY KEY (`id_news`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `news_tbl` (`id_news`, `title`, `description`, `images`, `createdate`) VALUES
 (1, 'Bukan PDIP, Siapa Pemilik Domain Internet "Jokowi.id"?', 'JAKARTA, KOMPAS.com — Nama domain internet "Jokowi.id" ternyata telah didaftarkan dan dibeli. Siapakah pemiliknya dan akan digunakan untuk apa?\r\n\r\nPengelola Nama Domain Internet Indonesia (Pandi) mengakui bahwa alamat situs "Jokowi.id" telah didaftarkan pada Senin (24/3/2014). Namun, Pandi enggan mengungkap siapa pihak yang mendaftarkan nama domain tersebut.\r\n\r\n"Kami harus menjaga kerahasiaan. Kami tidak bisa memberitahukan siapa pendaftarnya. Yang jelas, kami menjamin pendaftaran bahwa nama domain ini sudah sesuai dengan semua aturan pendaftaran nama domain ''Apapun.id'' pada periode Sunrise," kata Ketua Pandi Sigit Widodo saat dihubungi KompasTekno.\r\n\r\nPeriode Sunrise merupakan tahap pertama pendaftaran nama domain internet "Apapun.id" atau populer disebut "Anything.id". Pendaftaran dan penjualan nama domain ".id" di tahap ini secara eksklusif diperuntukkan bagi para pemegang merek, sejak 20 Januari sampai 17 April 2014. Hingga kini, sebanyak 285 nama domain internet ".id" telah dibeli oleh para pemegang merek.\r\n\r\nKompasTekno melakukan penelusuran tentang pemilik nama domain internet "Jokowi.id". Ternyata, alamat tersebut bukan dibeli oleh partai pengusung Joko Widodo, PDI Perjuangan (PDI-P), melainkan oleh Sekretariat Nasional Jaringan Organisasi dan Komunitas Warga Indonesia (Seknas Jokowi), sebuah organisasi masyarakat pendukung Jokowi.\r\n\r\nSalah seorang Presidium Seknas Jokowi, Sammy Pangerapan, mengakui bahwa pihaknya telah membeli domain "Jokowi.id" dan diberi amanat secara resmi oleh Jokowi untuk mengelola situs tersebut.\r\n\r\nPihaknya bisa membeli nama domain itu karena telah mematenkan nama organisasi "Sekretariat Nasional Jaringan Organisasi dan Komunitas Warga Indonesia." Singkatan "Seknas Jokowi" juga telah dipatenkan di Kementerian Hukum dan Hak Asasi Manusia.\r\n\r\n"Nama domain tersebut akan kami gunakan untuk kepentingan Joko Widodo dalam pemilu dan kampanye lain setelah pemilu," kata Sammy. Situs "Jokowi.id" dijadwalkan mulai aktif setelah tanggal 17 April 2014.\r\n\r\nPandi, pengelola nama domain internet Indonesia, berharap bakal calon presiden lainnya dapat memanfaatkan nama domain dengan akhiran ".id" sebagai situs resmi. "Domain ''.id'' ini merupakan domain tepercaya. Jika menggunakan nama domain selain ''.id'', bisa saja lawan capres membuat situs palsu untuk menyebarkan informasi yang tidak benar dan merugikan capres yang bersangkutan," lanjut Sigit.\r\n\r\nPandi mempersilakan "Jokowi.id" untuk mulai diaktifkan setelah 17 April 2014 karena tanggal tersebut merupakan batas akhir pendaftaran domain internet ".id" bagi pemegang merek. ', 'jokowi.id.jpg', '2014-03-25 11:20:09'),
@@ -49,27 +35,72 @@ INSERT INTO `news_tbl` (`id_news`, `title`, `description`, `images`, `createdate
 (8, 'Facebook dan Google Kuasai Pasar Iklan "Mobile" ', 'KOMPAS.com — Belanja iklan di platform mobile tahun ini diprediksi akan mencapai 31,45 miliar dollar AS, meningkat 75,1 persen dibanding tahun lalu. Angka tersebut nyaris seperempat dari total belanja iklan secara keseluruhan pada 2014.\r\n\r\nDua perusahaan raksasa TI, Facebook dan Google, disebut sebagai pemacu utama meningkatnya iklan di perangkat genggam ini.\r\n\r\nHal tersebut terungkap dari data yang dirilis oleh situs eMarketer pada Rabu (19/3/2014). Bahkan, jika digabungkan, pendapatan Google dan Facebook dari iklan mobile pada 2013 mencapai 6,92 miliar dollar AS.\r\n\r\nKontribusi kedua raksasa TI tersebut mencapai 75 persen dari total pendapatan iklan mobile yang sebesar 9,2 persen. Dengan demikian, Facebook dan Google menguasai dua pertiga pangsa pasar iklan mobile di seluruh dunia.\r\n\r\nFacebook disebut eMarketer menjadi perusahaan yang pangsa pasarnya melesat. Pada 2012 lalu, jejaring sosial ini hanya menguasai 5,4 persen pasar iklan global. Namun, pada 2013, angkanya melejit menjadi 17,5 persen. eMarketer sendiri memprediksi pangsa pasar Facebook tahun ini akan mencapai 21,7 persen.\r\n\r\nSementara itu, Google masih menjadi perusahaan yang mendominasi pasar iklan mobile di seluruh dunia. Tahun 2013 lalu, Google menguasai 50 persen pangsa pasar iklan di segmen mobile. Untuk tahun ini, eMarketer memprediksi pangsa pasar Google justru akan menurun karena faktor pesatnya pertumbuhan iklan di Facebook.\r\n\r\nPasar iklan mobile sendiri akan terus tumbuh pada masa-masa mendatang. Semakin besarnya pendapatan iklan Facebook dari iklan mobile juga menjadi indikasi bahwa ke depannya Facebook akan lebih serius di segmen mobile.\r\n\r\nPada 2012 lalu, pendapatan iklan Facebook dari iklan di perangkat mobile hanya sebesar 11 persen dari total pendapatan perusahaan. Namun, pada 2013, iklan mobile Facebook menyumbang keuntungan hingga 45,1 persen.\r\n\r\nKini pada 2014, eMarketer memprediksi segmen mobile akan menyumbang 63,4 persen dari total keuntungan iklan Facebook. Sementara untuk Google, tahun ini pendapatan dari iklan mobile akan meningkat menjadi 33,8 persen dibanding tahun lalu sebesar 23,1 persen.', 'fb_google.jpg', '2014-03-26 00:00:00'),
 (9, 'Empat Pemain Diberi Kesempatan Bergabung di Timnas U-19', 'YOGYAKARTA, KOMPAS.com - Selama 10 laga uji coba tour nusantara yang dijalani timnas U-19, setidaknya ada empat pemain dari beberapa klub yang layak bergabung di TC bersama Evan Dimas dkk. Hal itu diungkapkan pelatih Timnas U-23, Indra Sjafri, Rabu (5/3/2014).\r\n\r\nMeski sudah dipanggil untuk bergabung dalam TC, tetapi 4 pemain baru tetap harus menjalani tes sesuai dengan standar yang ditentukan, salah satunya tes fisik.\r\n\r\nTes fisik, lanjutnya akan digelar pada tanggal 6 Maret 2014. Dalam tes fisik ada 11 model yang harus di jalani oleh 4 pemain baru.\r\n\r\n"Jika lolos maka mereka akan bergabung dalam tim," ujar Indra.\r\n\r\nTerkait persiapan menghadapi tur nusantara ke pulau Kalimantan, Indra memaparkan masih akan menitikberatkan soal taktik dan teknik seperti yang sudah dilakukan di tour Jawa.', 'Timnas_U-19.jpg', '2014-03-26 00:00:00'),
 (10, 'Jokowi: PT JM Harus Selesaikan "Business Plan"', 'AKARTA, KOMPAS.com —Gubernur DKI Jakarta Joko Widodo mengaku masih memperhitungkan berbagai kajian proyek monorel. Menurut dia, diperlukan banyak pertimbangan untuk  memutuskan investor PT Jakarta Monorail, melanjutkan proyek yang mangkrak sejak tahun 2007 lalu. \r\n \r\n"Perusahaannya (PT JM) harus untung. Kalau tidak, ya kita ragu sama mereka. Jangan sampai rugi," kata Jokowi, di Balaikota Jakarta, Rabu (26/3/2014). \r\n \r\nIa melanjutkan, PT JM harus dapat menyelesaikan berbagai aspek di dalam business plan terlebih dahulu, sebelum menyepakati dua klausul dalam perjanjian kerja sama (PKS) baru yang diajukan DKI.\r\n\r\nJokowi enggan terburu-buru menetapkan tenggat waktu kepada PT JM untuk menyelesaikan berbagai aspek dalam business plan. Apabila terburu-buru, maka Pemprov DKI pula yang harus bertanggung jawab.\r\n\r\n"Soal tarif sama penumpang sudah tidak ada masalah. Intinya perusahaan harus untung dan dapat meyakinkan kita kalau proyek itu berkelanjutan," kata Jokowi.\r\n \r\nPada kesempatan berbeda, Asisten Sekda bidang Perekonomian DKI Jakarta Hasan Basri Saleh mengungkapkan dua aspek yang masih dalam kajian dan harus dipenuhi oleh PT JM, yakni aspek realistis dan keberlanjutan.\r\n\r\nHasan mengatakan, Jokowi tidak ingin saat sudah berjalan, monorel tiba-tiba berhenti di tengah jalan begitu saja atau hanya beroperasi hingga lima tahun. Jokowi menginginkan semua moda transportasi massal Jakarta bertahan lama seperti mass rapid transit (MRT) di London.\r\n\r\nSementara itu, untuk aspek realistis, PT JM harus dapat mengubah desain jalan di jalan-jalan yang akan dilalui monorel. Salah satu perubahan desain tata ruang yang terjadi adalah adanya jalan layang non-tol (JLNT) Kampung Melayu-Tanah Abang.\r\n\r\n"Otomatis ada perubahan desain. Jadi, harus realistis juga secara teknis," kata Hasan', 'jokow_mikir.jpg', '2014-03-26 20:28:18'),
-(11, 'Aktivitas Hacking Ramaikan Pemilu 2014', 'Jakarta, Okanews.com &iuml;&iquest;&frac12; Kemeriahan Pemilu 2014 tak hanya diramaikan dengan aktivitas kampanye partai politik dalam menggalang massa. Aktivitas melalui dunia maya yang dilakukan oleh penggiat IT seperti aksi hacking pun turut meramaikan pesta demokrasi rakyat yang akan diselenggarakan pada 9 April 2014 mendatang.\r\n\r\nAktivitas hacking ini dinilai positif karena dilakukan bukan dengan tujuan merusak, melainkan dilakukan sebagai upaya bagian dari kompetisi Hacking Capture the Flag (CtF) yang diselenggrakan oleh Noosc Global.\r\n\r\nPerwakilan dari Noosc Global, Digit Oktavianto, menuturkan bahwa kompetisi Capture the Flag merupakan ajang kompetisi hacking yang bertemakan Pemilu. Tentu saja kompetisi ini untuk mendukung dan memeriahkan Pemilu 2014.\r\n\r\n&iuml;&iquest;&frac12;Kami mengambil konsep Pemilu karena memang eventnya berdekatan dengan Pemilu. Jadi mumpung eventnya berjalan saat masa kampanye dan rencananya event ini berakhir tepat sebelum Pemilu,&iuml;&iquest;&frac12; kata Digit Oktavianto yang Okanews kutip dari detikINET.\r\n\r\nKompetisi hacking ini mempunyai aturan tersendiri dalam menjaring peserta, dimana user (peserta yang mengikuti kompetisi CtF) adalah seorang yang direkrut oleh pemerintah untuk mengamankan Pemilu. Kompetisi hacking ini akan dibuat lebih menarik dengan adanya alur cerita.\r\n\r\nTujuan kompetisi Capture the Flag bertema Pemilu ini adalah untuk membangun minat, kesadaran, dan skill pelaku TI Indonesia dalam bidang keamanan informasi. Dalam kompetisi ini, peserta diberikan sejumlah misi yang harus dipecahkan satu-persatu secara bertahap.\r\n\r\n&iuml;&iquest;&frac12;Tujuan kami mengadakan (kompetisi CtF) ini adalah untuk memberi wadah kepada generasi muda khususnya yang peduli terhadap keamanan informasi, agar bisa saling berlomba dan mengasah kemampuan mereka terkait dengan bidang network dan information security,&iuml;&iquest;&frac12; lanjut Digit.\r\n\r\nPeserta tidak dipungut biaya dalam mengikuti kompetisi hacking ini.\r\n\r\n&iuml;&iquest;&frac12;Kompetisi ini tidak memungut biaya sama sekali, hati-hati terhadap segala bentuk penipuan yang mengatasnamakan Noosc Global selaku pihak penyelenggara,&iuml;&iquest;&frac12; Digit menandaskan.\r\n\r\nDengan adanya kompetisi hacking CtF ini, Noosc Global mencoba memberikan wadah bagi teman-teman komunitas untuk berkompetisi sekaligus menyediakan hadiah bagi mereka yang berhasil menjuarai kompetisi ini.\r\n\r\n&iuml;&iquest;&frac12;Tepat 1 minggu setelah kompetisi dibuka, sudah terdaftar hampir 600 orang yang mengikuti kompetisi ini,&iuml;&iquest;&frac12; lanjut Digit.\r\n\r\nDalam kompetisi ini, para peserta nantinya akan diberikan sejumlah misi yang harus diselesaikan satu per satu secara bertahap.\r\n\r\nPemenang dipilih berdasarkan peserta yang paling pertama berhasil menyelesaikan misi di level tertinggi saat masa kompetisi berakhir.\r\n\r\nNoosc Global menyediakan hadiah berupa satu buah perangkat Apple iPhone 5 untuk sang pemenang.\r\n\r\nMisi-misi dalam kompetisi ini yang harus diselesaikan peserta akan disediakan secara bertahap pada halaman web www.noosc.co.id/ctf.', 'hacking.png', '2014-04-02 21:30:01');
+(11, 'Aktivitas Hacking Ramaikan Pemilu 2014', 'Jakarta, Okanews.com - Kemeriahan Pemilu 2014 tak hanya diramaikan dengan aktivitas kampanye partai politik dalam menggalang massa. Aktivitas melalui dunia maya yang dilakukan oleh penggiat IT seperti aksi hacking pun turut meramaikan pesta demokrasi rakyat yang akan diselenggarakan pada 9 April 2014 mendatang.\r\n\r\nAktivitas hacking ini dinilai positif karena dilakukan bukan dengan tujuan merusak, melainkan dilakukan sebagai upaya bagian dari kompetisi Hacking Capture the Flag (CtF) yang diselenggrakan oleh Noosc Global.\r\n\r\nPerwakilan dari Noosc Global, Digit Oktavianto, menuturkan bahwa kompetisi Capture the Flag merupakan ajang kompetisi hacking yang bertemakan Pemilu. Tentu saja kompetisi ini untuk mendukung dan memeriahkan Pemilu 2014.\r\n\r\n"Kami mengambil konsep Pemilu karena memang eventnya berdekatan dengan Pemilu. Jadi mumpung eventnya berjalan saat masa kampanye dan rencananya event ini berakhir tepat sebelum Pemilu," kata Digit Oktavianto yang Okanews kutip dari detikINET.\r\n\r\nKompetisi hacking ini mempunyai aturan tersendiri dalam menjaring peserta, dimana user (peserta yang mengikuti kompetisi CtF) adalah seorang yang direkrut oleh pemerintah untuk mengamankan Pemilu. Kompetisi hacking ini akan dibuat lebih menarik dengan adanya alur cerita.\r\n\r\nTujuan kompetisi Capture the Flag bertema Pemilu ini adalah untuk membangun minat, kesadaran, dan skill pelaku TI Indonesia dalam bidang keamanan informasi. Dalam kompetisi ini, peserta diberikan sejumlah misi yang harus dipecahkan satu-persatu secara bertahap.\r\n\r\n"Tujuan kami mengadakan (kompetisi CtF) ini adalah untuk memberi wadah kepada generasi muda khususnya yang peduli terhadap keamanan informasi, agar bisa saling berlomba dan mengasah kemampuan mereka terkait dengan bidang network dan information security," lanjut Digit.\r\n\r\nPeserta tidak dipungut biaya dalam mengikuti kompetisi hacking ini.\r\n\r\n"Kompetisi ini tidak memungut biaya sama sekali, hati-hati terhadap segala bentuk penipuan yang mengatasnamakan Noosc Global selaku pihak penyelenggara," Digit menandaskan.\r\n\r\nDengan adanya kompetisi hacking CtF ini, Noosc Global mencoba memberikan wadah bagi teman-teman komunitas untuk berkompetisi sekaligus menyediakan hadiah bagi mereka yang berhasil menjuarai kompetisi ini.\r\n\r\n"Tepat 1 minggu setelah kompetisi dibuka, sudah terdaftar hampir 600 orang yang mengikuti kompetisi ini," lanjut Digit.\r\n\r\nDalam kompetisi ini, para peserta nantinya akan diberikan sejumlah misi yang harus diselesaikan satu per satu secara bertahap.\r\n\r\nPemenang dipilih berdasarkan peserta yang paling pertama berhasil menyelesaikan misi di level tertinggi saat masa kompetisi berakhir.\r\n\r\nNoosc Global menyediakan hadiah berupa satu buah perangkat Apple iPhone 5 untuk sang pemenang.\r\n\r\nMisi-misi dalam kompetisi ini yang harus diselesaikan peserta akan disediakan secara bertahap pada halaman web www.noosc.co.id/ctf.', 'hacking.png', '2014-04-02 21:30:01');
 
---
--- Indexes for dumped tables
---
+CREATE TABLE `news_comment_tbl` (
+  `id_comment` int NOT NULL AUTO_INCREMENT,
+  `id_news` int NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `photo_member` varchar(50) NOT NULL DEFAULT '',
+  `comment` text NOT NULL,
+  `createdate` datetime NOT NULL,
+  PRIMARY KEY (`id_comment`),
+  KEY `id_news` (`id_news`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indexes for table `news_tbl`
---
-ALTER TABLE `news_tbl`
-  ADD PRIMARY KEY (`id_news`);
+INSERT INTO `news_comment_tbl` (`id_comment`, `id_news`, `username`, `email`, `photo_member`, `comment`, `createdate`) VALUES
+(1, 1, 'gladis', 'gladis@example.com', 'profile-5.png', 'Menarik sekali, ternyata bukan partai yang membeli domainnya.', '2017-02-20 08:15:00'),
+(2, 1, 'supriadi', 'supriadi@example.com', 'profile-2.jpg', 'Semoga domain .id makin banyak dipakai situs resmi.', '2017-02-20 09:02:00'),
+(3, 3, 'parno', 'parno@example.com', 'profile-3.jpg', 'Macet memang jadi masalah utama untuk logistik.', '2017-02-21 13:40:00'),
+(4, 11, 'demo', 'demo@example.com', 'profile-1.jpg', 'Kompetisi CTF seperti ini bagus untuk anak muda.', '2017-02-22 19:30:00');
 
---
--- AUTO_INCREMENT for dumped tables
---
+CREATE TABLE `product_tbl` (
+  `id_product` int NOT NULL AUTO_INCREMENT,
+  `name_product` varchar(255) NOT NULL,
+  `description_product` text NOT NULL,
+  `gambar_product` varchar(50) NOT NULL,
+  `createdate` datetime NOT NULL,
+  PRIMARY KEY (`id_product`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- AUTO_INCREMENT for table `news_tbl`
---
-ALTER TABLE `news_tbl`
-  MODIFY `id_news` int(10) NOT NULL AUTO_INCREMENT,AUTO_INCREMENT=12;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO `product_tbl` (`id_product`, `name_product`, `description_product`, `gambar_product`, `createdate`) VALUES
+(1, 'Business Planning Kit', 'A complete set of templates and worksheets to turn an idea into a written business plan: market analysis, financial projections, milestones and an executive summary you can hand to investors.', 'img1.jpg', '2017-02-10 09:00:00'),
+(2, 'Strategy Consulting', 'Half-day workshops with our senior consultants to sharpen your competitive strategy, define clear goals for the next quarter and align the whole team behind them.', 'img2.jpg', '2017-02-11 09:00:00'),
+(3, 'Powerful Analytics', 'Dashboards that track sales, costs and customer behaviour in one place, with weekly reports delivered straight to your inbox so decisions are based on data, not guesswork.', 'img3.jpg', '2017-02-12 09:00:00'),
+(4, 'World Wide Solutions', 'Export and logistics support for companies that want to sell abroad: paperwork, partners, shipping and local regulations handled by people who have done it before.', 'img4.jpg', '2017-02-13 09:00:00'),
+(5, 'Company Profile Website', 'A fast, modern company profile website with news, product catalogue, gallery and a simple admin panel to keep everything up to date yourself.', 'img5.jpg', '2017-02-14 09:00:00'),
+(6, 'Financial Advisory', 'Bookkeeping reviews, cash-flow planning and tax preparation for small and medium businesses, so you always know where the money goes.', 'img6.jpg', '2017-02-15 09:00:00'),
+(7, 'Team Training', 'Practical training programs on leadership, sales and customer service, delivered on site or online and tailored to the size of your team.', 'img7.jpg', '2017-02-16 09:00:00'),
+(8, 'Marketing Package', 'Brand identity, social media content and online advertising bundled into one monthly package that grows with your business.', 'img8.jpg', '2017-02-17 09:00:00');
+
+CREATE TABLE `user_tbl` (
+  `id_user` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `city` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `gender` varchar(10) NOT NULL,
+  `photo_member` varchar(50) NOT NULL,
+  `address` text NOT NULL,
+  `joindate` datetime NOT NULL,
+  PRIMARY KEY (`id_user`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `user_tbl` (`id_user`, `username`, `password`, `city`, `email`, `gender`, `photo_member`, `address`, `joindate`) VALUES
+(1, 'demo', '$2y$10$.yos9KMi7RXzvKp.75mpcu2KZTv.Qjz4UG1CRVmPeoI9NTrpHKDNW', 'Jakarta', 'demo@example.com', 'male', 'profile-1.jpg', 'Jl. Sudirman No. 1, Jakarta', '2017-01-05 10:00:00'),
+(2, 'gladis', '$2y$10$AKqPR3h72TjNKMO4TKK5JO85Doq3gGvXSnHwg44ylrJcg/eNJRlLi', 'Bandung', 'gladis@example.com', 'female', 'profile-5.png', 'Jl. Asia Afrika 10, Bandung', '2017-01-06 10:00:00'),
+(3, 'supriadi', '$2y$10$AKqPR3h72TjNKMO4TKK5JO85Doq3gGvXSnHwg44ylrJcg/eNJRlLi', 'Surabaya', 'supriadi@example.com', 'male', 'profile-2.jpg', 'Jl. Pemuda 5, Surabaya', '2017-01-07 10:00:00'),
+(4, 'parno', '$2y$10$AKqPR3h72TjNKMO4TKK5JO85Doq3gGvXSnHwg44ylrJcg/eNJRlLi', 'Yogyakarta', 'parno@example.com', 'male', 'profile-3.jpg', 'Jl. Malioboro 22, Yogyakarta', '2017-01-08 10:00:00');
+
+CREATE TABLE `admin_tbl` (
+  `id_admin` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  PRIMARY KEY (`id_admin`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `admin_tbl` (`id_admin`, `username`, `password`) VALUES
+(1, 'admin', '$2y$10$TP/9SJ6wY8F3ngmAKcizmeTUf3J9AM3uKkDMd2DQIsmYt7KITaAEO');
