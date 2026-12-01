@@ -1,0 +1,7 @@
+#!/bin/sh
+# Restore the demo to its pristine state: database, uploaded files, sessions.
+set -e
+php /opt/app/db.php reset
+/opt/app/reset-uploads.sh
+find /tmp/sessions -type f -name 'sess_*' -delete 2>/dev/null || true
+echo "demo-reset: done"
