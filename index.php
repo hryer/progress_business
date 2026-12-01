@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -19,25 +19,7 @@
            <div class="container">
 
 		        <div id="container" clear:both;>
-					<div class="login" style="height: 30px; float: right;">
-					<?php include "config/config.php";
-					// $q= "SELECT * FROM user_tbl WHERE username='$username' AND password='$password'";
-					// $e= mysqli
-					if (isset($_SESSION['username'])){ ?>
-
-					<p class="welcome">
-						Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-						<a href="process/logout_submit.php">Log Out</a>
-					</p>
-					<?php }else{ ?>
-					<form action="process/login_submit.php" method="post" class="member_frm_lgn">
-						<input type="text" name="username" placeholder="username" required>
-						<input type="password" name="password" placeholder="password" required>
-						<input type="submit" value="Login" >
-						<a href="register.php"><input type="button" value="Register"></a>
-					</form>
-					<?php } ?>
-					</div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
 				</div>
 
            		<img id="logo" src="images/logo.png">
@@ -87,7 +69,7 @@
                     </div>
                     
                     <div id="content_btm_right">
-                    	<iframe width="300" height="270" src="http://www.youtube.com/embed/IzsbJ5z1WM4" frameborder="0" allowfullscreen></iframe>
+                    	<iframe width="300" height="270" src="https://www.youtube.com/embed/IzsbJ5z1WM4" frameborder="0" allowfullscreen></iframe>
 
                     </div>
                 </div>

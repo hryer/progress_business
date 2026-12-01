@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -13,22 +13,7 @@
         
            <div class="container">
             <div id="container" clear:both;>
-                    <div class="login" style="height: 30px; float: right;">
-                    <?php if (isset($_SESSION['username'])){ ?>
-
-                    <p class="welcome">
-                        Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-                        <a href="process/logout_submit.php">Log Out</a>
-                    </p>
-                    <?php }else{ ?>
-                    <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-                        <input type="text" name="username" placeholder="username" required>
-                        <input type="password" name="password" placeholder="password" required>
-                        <input type="submit" value="Login" >
-                        <a href="register.php"><input type="button" value="Register"></a>
-                    </form>
-                    <?php } ?>
-                    </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
                 </div>
 
            

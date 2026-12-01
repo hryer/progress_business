@@ -1,20 +1,40 @@
 <?php 
-	include "../config/config.php";
+	include_once __DIR__ . "/../config/config.php";
 
-	$username = $_POST['username'];
-	$password = $_POST['password'];
-	$email = $_POST['email'];
-	$gender = $_POST['gender'];
-	$city = $_POST['city'];	
-	$address = $_POST['address'];
-	$photo = $_FILES['photo_member']['name'];
+	if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+		redirect('register.php');
+	}
 
-	move_uploaded_file($_FILES['photo_member']['tmp_name'],'../photo_member/'.$photo);
+	$username = trim((string) ($_POST['username'] ?? ''));
+	$password = (string) ($_POST['password'] ?? '');
+	$email = trim((string) ($_POST['email'] ?? ''));
+	$gender = in_array($_POST['gender'] ?? '', ['male', 'female'], true) ? $_POST['gender'] : 'male';
+	$city = trim((string) ($_POST['city'] ?? ''));
+	$address = trim((string) ($_POST['address'] ?? ''));
 
-	$sql = "INSERT INTO user_tbl(username,password,city,email,gender,photo_member,address,joindate)
-	VALUES ('$username','$password','$city','$email','$gender','$photo','$address',now())";
+	if ($username === '' || mb_strlen($username) > 50 || $password === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $city === '') {
+		redirect('register.php?error=invalid');
+	}
 
-	$qmember = $koneksi->query($sql);
+	$stmt = $koneksi->prepare("SELECT 1 FROM user_tbl WHERE username = ?");
+	$stmt->bind_param('s', $username);
+	$stmt->execute();
+	if ($stmt->get_result()->fetch_row()) {
+		redirect('register.php?error=taken');
+	}
 
-	header('location:../index.php');
- ?>
+	$photo = store_uploaded_image('photo_member', __DIR__ . '/../photo_member');
+	if ($photo === null) {
+		redirect('register.php?error=photo');
+	}
+
+	$hash = password_hash($password, PASSWORD_DEFAULT);
+	$stmt = $koneksi->prepare("INSERT INTO user_tbl(username,password,city,email,gender,photo_member,address,joindate)
+	VALUES (?,?,?,?,?,?,?,now())");
+	$stmt->bind_param('sssssss', $username, $hash, $city, $email, $gender, $photo, $address);
+	$stmt->execute();
+
+	// Log the new member straight in.
+	session_regenerate_id(true);
+	$_SESSION['username'] = $username;
+	redirect('index.php');

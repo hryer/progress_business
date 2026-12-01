@@ -1,26 +1,21 @@
 <?php 
-	include '../../config/config.php';
-	
-	$id_news = $_POST['id_news'];
+	include_once __DIR__ . "/../inc/auth.php";
+	require_post_token();
 
-	$title = htmlentities($_POST['title'],ENT_QUOTES);
-	$description = htmlentities($_POST['description'],ENT_QUOTES);
+	$id_news = (int) ($_POST['id_news'] ?? 0);
+	$title = mb_substr(trim((string) ($_POST['title'] ?? '')), 0, 255, 'UTF-8');
+	$description = trim((string) ($_POST['description'] ?? ''));
 
-	$image_old = $_POST['image_old'];
-
-	if($_FILES['images']['error'] == 0){
-		$image = $_FILES['images']['name'];
-		move_uploaded_file($_FILES['images']['tmp_name'],'../../news_images/'.$image);
-
-		
-		$sql = "UPDATE news_tbl SET title = '$title',description = '$description',images = '$image' WHERE id_news = $id_news";
-
-	}else{
-		$sql = "UPDATE news_tbl SET title = '$title',description = '$description' , images = '$image_old' WHERE id_news = $id_news";
-	
+	if ($title !== '' && $description !== '') {
+		$image = store_uploaded_image('images', __DIR__ . '/../../news_images');
+		if ($image !== null) {
+			$stmt = $koneksi->prepare("UPDATE news_tbl SET title = ?, description = ?, images = ? WHERE id_news = ?");
+			$stmt->bind_param('sssi', $title, $description, $image, $id_news);
+		} else {
+			$stmt = $koneksi->prepare("UPDATE news_tbl SET title = ?, description = ? WHERE id_news = ?");
+			$stmt->bind_param('ssi', $title, $description, $id_news);
+		}
+		$stmt->execute();
 	}
 
-	$qnews = $koneksi->query($sql);
-
-	header("location:../news_admin.php");
- ?>
+	redirect('admin/news_admin.php');

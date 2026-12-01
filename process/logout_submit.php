@@ -1,10 +1,6 @@
 <?php 
-	session_start();
+	include_once __DIR__ . "/../config/config.php";
 
 	unset($_SESSION['username']);
 
-	session_destroy();
-
-	header('location:..//index.php');
-	
- ?>
+	redirect('index.php');

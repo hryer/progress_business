@@ -1,11 +1,15 @@
 <?php 
+	include_once __DIR__ . "/../inc/auth.php";
+	require_post_token();
 
-	include "../../config/config.php";
-	$id_news = $_GET['id_news'];
+	$id_news = (int) ($_POST['id_news'] ?? 0);
 
-	$sql = "DELETE FROM news_tbl WHERE id_news = $id_news";
+	$stmt = $koneksi->prepare("DELETE FROM news_comment_tbl WHERE id_news = ?");
+	$stmt->bind_param('i', $id_news);
+	$stmt->execute();
 
-	$query = $koneksi->query($sql);
+	$stmt = $koneksi->prepare("DELETE FROM news_tbl WHERE id_news = ?");
+	$stmt->bind_param('i', $id_news);
+	$stmt->execute();
 
-	header("location:../news_admin.php");
- ?>
+	redirect('admin/news_admin.php');

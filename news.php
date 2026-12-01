@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -14,23 +14,7 @@
            <div class="container">
 
                  <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php include "config/config.php";
-          if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
 
@@ -66,61 +50,38 @@
             </div>
             
             <?php 
-                
                 $view = 3;
-               
-                if(isset($_GET['page'])){
-                  $page_aktif = $_GET['page'];
-                }else{
-                  $page_aktif = 1;
-                }
-
+                $page_aktif = max(1, (int) ($_GET['page'] ?? 1));
                 $awaldata = ($page_aktif-1)*$view;
-                
-                $sql = "SELECT * FROM news_tbl LIMIT $awaldata,$view";
-                $qnews = $koneksi->query($sql); 
-                $rownews = $qnews->fetch_assoc();
-                do{
+
+                $stmt = $koneksi->prepare("SELECT * FROM news_tbl ORDER BY id_news LIMIT ?, ?");
+                $stmt->bind_param('ii', $awaldata, $view);
+                $stmt->execute();
+                $qnews = $stmt->get_result();
+                while ($rownews = $qnews->fetch_assoc()) {
+                    $a = $rownews['createdate'];
             ?>
 
               <div class="newsitem">
                   <div class="date_circle"><p class="day">
-                  <?php 
-
-                    $a=$rownews['createdate'];
-                    $b=date('M', strtotime($a));
-                    echo $b;
-                  ?>
+                  <?php echo date('M', strtotime($a)); ?>
                   <span class="month">
-                      <?php 
-
-                       $c=date('Y', strtotime($a));
-                       echo $c;
-                    // $month=date('M');
-
-                    // echo $month; ?>
+                      <?php echo date('Y', strtotime($a)); ?>
                   </span></p></div>
-                    <h2 class="news_title"><?php echo $rownews['title']; ?></h2>
+                    <h2 class="news_title"><?php echo e($rownews['title']); ?></h2>
                     <div class="clear"></div>
                     <div class="img_box" style="width:221px; height:182px; float:left;">
-                    <img src="news_images/<?php echo $rownews['images'];?>" class="news_image"></div>
-                    <p class="news_synopsis"><?php echo substr($rownews['description'],0,250); ?></p>
-                    <a href="news_detail.php?id_news=<?php echo $rownews['id_news']; ?>" class="link_detail">Read More</a>
+                    <img src="news_images/<?php echo e($rownews['images']);?>" class="news_image"></div>
+                    <p class="news_synopsis"><?php echo excerpt($rownews['description'],250); ?></p>
+                    <a href="news_detail.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="link_detail">Read More</a>
                 </div>
                 
                 <?php 
-                    }while($rownews = $qnews->fetch_assoc());
-                ?>
-                 <?php 
-                 // Jumlah data yang sebenarnya
-                    $sqltotal = "SELECT * FROM news_tbl";
-                    $qtotal = $koneksi->query($sqltotal);
-                    $total_data = $qtotal->num_rows;
-
-                    // hal yang didapat
+                    }
+                    // Jumlah data yang sebenarnya
+                    $total_data = (int) $koneksi->query("SELECT COUNT(*) FROM news_tbl")->fetch_row()[0];
+                    // hal yang didapat (ceil pembulatan ke atas)
                     $total_page = ceil($total_data/$view);
-                    // ceil pembulatan ke atas
-
                 ?>
 
                 <div class="pagination" style="padding-top: 10px; height:30px; ">

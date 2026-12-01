@@ -1,3 +1,4 @@
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -13,22 +14,7 @@
            <div class="container">
 
             <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
            		<img id="logo" src="images/logo.png">
@@ -55,33 +41,37 @@
                         .top{height: 25px;padding:10px;}
                         .top form{float:left; width: 250px;}
                     </style>
-                        <input type="text" name="search" placeholder="cari artikel">
+                        <input type="text" name="search" placeholder="cari artikel" value="<?php echo e($_GET['search'] ?? ''); ?>">
                         <input type="submit" value="search">
                     </form>
             </div>
             
            <?php 
-                 include "config/config.php";
-
-                $search = $_GET['search'];
-                $sql = "SELECT * FROM news_tbl WHERE title LIKE '%$search%' ";
-                $qnews = $koneksi->query($sql); 
-                $rownews = $qnews->fetch_assoc();
-                do{
+                $search = trim((string) ($_GET['search'] ?? ''));
+                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $stmt = $koneksi->prepare("SELECT * FROM news_tbl WHERE title LIKE ? ORDER BY id_news");
+                $stmt->bind_param('s', $like);
+                $stmt->execute();
+                $qnews = $stmt->get_result();
+                if ($qnews->num_rows === 0) { ?>
+                <p style="padding:10px; clear:both;">No news found for &quot;<?php echo e($search); ?>&quot;.</p>
+           <?php }
+                while ($rownews = $qnews->fetch_assoc()) {
+                    $a = $rownews['createdate'];
              ?>
 
             	<div class="newsitem">
-                	<div class="date_circle"><p class="day">28<span class="month">06</span></p></div>
-                    <h2 class="news_title"><?php echo $rownews['title']; ?></h2>
+                	<div class="date_circle"><p class="day"><?php echo date('M', strtotime($a)); ?><span class="month"><?php echo date('Y', strtotime($a)); ?></span></p></div>
+                    <h2 class="news_title"><?php echo e($rownews['title']); ?></h2>
                     <div class="clear"></div>
                     <div class="img_box" style="width:221px; height:182px; float:left;">
-                    <img src="news_images/<?php echo $rownews['images']?>" class="news_image"></div>
-                    <p class="news_synopsis"><?php echo substr($rownews['description'],0,250); ?></p>
-                    <a href="news_detail.php?id_news=<?php echo $rownews['id_news']?>" class="link_detail">Read More</a>
+                    <img src="news_images/<?php echo e($rownews['images']); ?>" class="news_image"></div>
+                    <p class="news_synopsis"><?php echo excerpt($rownews['description'],250); ?></p>
+                    <a href="news_detail.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="link_detail">Read More</a>
                 </div>
                 
                  <?php 
-                    }while($rownews = $qnews->fetch_assoc());
+                    }
                 ?>
                 
          

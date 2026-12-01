@@ -1,10 +1,4 @@
-<?php 
-	session_start();
-	if(!isset($_SESSION['username'])){
-			header("location:index.php?error2");
-	}
-	
- ?>
+<?php include_once __DIR__ . '/inc/auth.php'; ?>
 <!doctype html>
 <html> 
 <head>
@@ -22,7 +16,7 @@
 	<div id="header">
 		<div id="top">
 			<div class="left">
-				<p>Welcome, <strong>Admin</strong> [ <a href="process/logout_admin.php">logout</a> ]</p>
+				<p>Welcome, <strong><?php echo e($_SESSION['admin']); ?></strong> [ <a href="process/logout_admin.php">logout</a> ]</p>
 			</div>
 			<div class="right">
 				<div class="align-right">
@@ -34,14 +28,6 @@
 			<ul>
 				<li class="upp"><a href="news_admin.php">News</a>
 				</li>
-				<li class="upp "><a href="member.php">Member</a>
-				</li>
-				<li class="upp "><a href="user.php">User</a>
-				</li>
-				<li class="upp "><a href="product.php">Product</a>
-				</li>
-                <li class="upp "><a href="contact.php">Contact</a>
-				</li>
 			</ul>
 		</div>
 	</div>
@@ -52,10 +38,6 @@
 				<div class="h_title">&#8250; Menu Content</div>
 				<ul id="home">
 					<li class="b1"><a class="icon page" href="news_admin.php">News </a></li>
-                    <li class="b1"><a class="icon add_user" href="member.php">Member</a></li>
-					<li class="b2"><a class="icon config" href="user.php">User </a></li>
-					<li class="b2"><a class="icon product" href="product.php">Product</a></li>
-                    <li class="b2"><a class="icon contact" href="contact.php">Contact</a></li>
 				</ul>
 			</div>
 		</div>
@@ -92,57 +74,44 @@
 						</tr>
 					</thead>
 						<?php 
-								include "../config/config.php";
-
 								$view = 5;
-
-								if(isset($_GET['page'])){
-									$page_aktif = $_GET['page'];
-								}else{
-									$page_aktif = 1;
-								}
-
+								$page_aktif = max(1, (int) ($_GET['page'] ?? 1));
 								$awaldata = ($page_aktif-1)*$view;
 
-								$sql = "SELECT * FROM news_tbl ORDER BY createdate DESC LIMIT $awaldata,$view";
-
-								$qnews = $koneksi->query($sql);
-								$rownews = $qnews->fetch_assoc();
-								do{
-               			
+								$stmt = $koneksi->prepare("SELECT * FROM news_tbl ORDER BY createdate DESC, id_news DESC LIMIT ?, ?");
+								$stmt->bind_param('ii', $awaldata, $view);
+								$stmt->execute();
+								$qnews = $stmt->get_result();
                 		?>
 					<tbody>
-                  
+						<?php while ($rownews = $qnews->fetch_assoc()) { ?>
 						<tr>
-							<td class="align-center"><?php echo $rownews['id_news']; ?></td>
-							<td><?php echo $rownews['title']; ?></td>
+							<td class="align-center"><?php echo (int) $rownews['id_news']; ?></td>
+							<td><?php echo e($rownews['title']); ?></td>
 							<td>
-                            	<img style="width:100%; height: 150px;" src="../news_images/<?php echo $rownews['images']; ?>" />
+                            	<img style="width:100%; height: 150px;" src="../news_images/<?php echo e($rownews['images']); ?>" />
                             </td>
-                            <td><?php echo substr($rownews['description'],0,100); ?></td>
-							<td><?php echo $rownews['createdate']; ?></td>
+                            <td><?php echo excerpt($rownews['description'],100); ?></td>
+							<td><?php echo e($rownews['createdate']); ?></td>
 							
 							<td>
-								<a href="form_edit_news.php?id_news=<?php echo $rownews['id_news']; ?>" class="table-icon edit" title="Edit"></a>
-								<a href="#" class="table-icon archive" title=" View Comment"></a>
-								<a href="process/delete_news.php?id_news=<?php echo $rownews['id_news']; ?>" class="table-icon delete" title="Delete"></a>
+								<a href="form_edit_news.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="table-icon edit" title="Edit"></a>
+								<a href="../news_detail.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="table-icon archive" title=" View Comment"></a>
+								<form action="process/delete_news.php" method="post" style="display:inline; margin:0;" onsubmit="return confirm('Delete this news?');">
+									<input type="hidden" name="id_news" value="<?php echo (int) $rownews['id_news']; ?>">
+									<input type="hidden" name="token" value="<?php echo e($_SESSION['csrf']); ?>">
+									<button type="submit" class="table-icon delete" title="Delete" style="border:0; padding:0; width:16px; height:16px; vertical-align:middle; cursor:pointer;"></button>
+								</form>
 							</td>
 						</tr>
-
+						<?php } ?>
 					</tbody>
-					<?php }while($rownews = $qnews->fetch_assoc()); ?>
 				</table>
 				
 				  <?php 
-                 // Jumlah data yang sebenarnya
-                    $sqltotal = "SELECT * FROM news_tbl";
-                    $qtotal = $koneksi->query($sqltotal);
-                    $total_data = $qtotal->num_rows;
-
-                    // hal yang didapat
+                    $total_data = (int) $koneksi->query("SELECT COUNT(*) FROM news_tbl")->fetch_row()[0];
+                    // hal yang didapat (ceil pembulatan ke atas)
                     $total_page = ceil($total_data/$view);
-                    // ceil pembulatan ke atas
-
                 ?>
 
 				<div class="entry">

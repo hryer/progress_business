@@ -1,10 +1,14 @@
-<?php 
-	session_start();
-	if(!isset($_SESSION['username'])){
-			header("location:index.php?error2");
+<?php
+	include_once __DIR__ . '/inc/auth.php';
+	$id_news = (int) ($_GET['id_news'] ?? 0);
+	$stmt = $koneksi->prepare("SELECT * FROM news_tbl WHERE id_news = ?");
+	$stmt->bind_param('i', $id_news);
+	$stmt->execute();
+	$rownews = $stmt->get_result()->fetch_assoc();
+	if (!$rownews) {
+		redirect('admin/news_admin.php');
 	}
-	
- ?>
+?>
  <!doctype html>
 <html> 
 <head>
@@ -22,7 +26,7 @@
 	<div id="header">
 		<div id="top">
 			<div class="left">
-				<p>Welcome, <strong>Admin</strong> [ <a href="#">logout</a> ]</p>
+				<p>Welcome, <strong><?php echo e($_SESSION['admin']); ?></strong> [ <a href="process/logout_admin.php">logout</a> ]</p>
 			</div>
 			<div class="right">
 				<div class="align-right">
@@ -34,14 +38,6 @@
 			<ul>
 				<li class="upp"><a href="news_admin.php">News</a>
 				</li>
-				<li class="upp "><a href="member.php">Member</a>
-				</li>
-				<li class="upp "><a href="user.php">User</a>
-				</li>
-				<li class="upp "><a href="product.php">Product</a>
-				</li>
-                <li class="upp "><a href="contact.php">Contact</a>
-				</li>
 			</ul>
 		</div>
 	</div>
@@ -52,10 +48,6 @@
 				<div class="h_title">&#8250; Menu Content</div>
 				<ul id="home">
 					<li class="b1"><a class="icon page" href="news_admin.php">News </a></li>
-                    <li class="b1"><a class="icon add_user" href="member.php">Member</a></li>
-					<li class="b2"><a class="icon config" href="user.php">User </a></li>
-					<li class="b2"><a class="icon product" href="product.php">Product</a></li>
-                    <li class="b2"><a class="icon contact" href="contact.php">Contact</a></li>
 				</ul>
 			</div>
 		</div>
@@ -68,37 +60,29 @@
             <div class="full_w" id="form_geje">
 			  <div class="h_title">Edit News </div>
 
-			  <?php 
-			  		include "../config/config.php";
-			  		$id_news = $_GET['id_news'];
-
-			  		$sql = "SELECT * FROM news_tbl WHERE id_news = $id_news";
-			  		$qnews = $koneksi->query($sql);
-			  		$rownews = $qnews->fetch_assoc();
-			   ?>
 				<form action="process/edit_news.php" method="post" enctype="multipart/form-data">
+					<input type="hidden" name="token" value="<?php echo e($_SESSION['csrf']); ?>">
 					<div class="element">
-						<input type="hidden" name="id_news" value="<?php echo $rownews['id_news']; ?> ">
+						<input type="hidden" name="id_news" value="<?php echo (int) $rownews['id_news']; ?>">
 						<label for="title"> Title <span class="red">(required)</span></label>
-						<input id="title" name="title" class="text" value="<?php echo $rownews['title']; ?>" />
+						<input id="title" name="title" class="text" required maxlength="255" value="<?php echo e($rownews['title']); ?>" />
 					</div>
                     
                     <div class="element">  
                     	
                         <label for="description"> Description <span class="red">(required)</span></label>
-						<textarea class="textarea" name="description" rows="10" > <?php echo $rownews['description']; ?></textarea>
+						<textarea class="textarea" name="description" rows="10" required><?php echo e($rownews['description']); ?></textarea>
  
                     </div>
                     
                     <div class="element">
-                    	<img src="../news_images/<?php echo $rownews['images'];?>" alt="" width=150px; height=150px;>
-                    	<input type="hidden" name="image_old" value="<?php echo $rownews['images'];  ?> ">
-						<label for="gambar">Ganti File Fambar</label>
-						<input type="file" name="images" />
+                    	<img src="../news_images/<?php echo e($rownews['images']); ?>" alt="" width="150" height="150">
+						<label for="gambar">Ganti File Gambar <span class="red">(optional, JPG/PNG/GIF/WEBP, max 2 MB)</span></label>
+						<input type="file" name="images" accept="image/jpeg,image/png,image/gif,image/webp" />
 					</div>
 
 					<div class="entry">
-					  <button type="submit" class="add">Save </button> <button class="cancel">Cancel</button>
+					  <button type="submit" class="add">Save </button> <button type="button" class="cancel" onclick="location.href='news_admin.php'">Cancel</button>
 					</div>
 				</form>
 		  </div>
@@ -113,7 +97,7 @@
 			<p>Admin Panel: <a href="../index.php">Progress Business</a></p>
 		</div>
 		<div class="right">
-			<p>@ 2015 </p>
+			<p>@ 2017 </p>
 		</div>
 	</div>
 </div>

@@ -1,8 +1,6 @@
 <?php 
-	session_start();
+	include_once __DIR__ . "/../../config/config.php";
 
-	unset($_SESSION['username']);
-	session_destroy();
+	unset($_SESSION['admin'], $_SESSION['csrf']);
 
-	header("location:../index.php");
- ?>
+	redirect('admin/index.php');

@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -14,22 +14,7 @@
            <div class="container">
 
             <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
            		<img id="logo" src="images/logo.png">
@@ -48,10 +33,17 @@
    <!--  END HEADER  -->
    <div id="greenLine"></div> 
     <div id="content">
-        <div id="container">
+        <div class="container">
             <form class="form_regis" action="process/register_submit.php" method="post" enctype="multipart/form-data">
             
             <h1>Register Member</h1>
+            <?php
+              $errors = ['invalid' => 'Please fill in all required fields with valid values.',
+                         'taken' => 'That username is already taken, please choose another one.',
+                         'photo' => 'Please upload a photo (JPG, PNG, GIF or WEBP, max 2 MB).'];
+              if (isset($_GET['error'], $errors[$_GET['error']])) { ?>
+              <p class="login_error"><?php echo e($errors[$_GET['error']]); ?></p>
+            <?php } ?>
 
               <label for="Username">Username</label>
               <input type="text" name="username" placeholder="Username" required><br>
@@ -63,7 +55,7 @@
               <input type="email" name="email" placeholder="Email" required><br>
 
               <label for="gender">Gender</label>
-              <p both:clear;>male</p><input type="radio" name="gender" id="gender" value="male">
+              <p both:clear;>male</p><input type="radio" name="gender" id="gender" value="male" checked>
               <p both:clear;>female</p><input type="radio" name="gender" id="gender" value="female"><br> 
               
 
@@ -71,7 +63,7 @@
               <input type="text" name="city" placeholder="city" required><br>
 
               <label for="Photo">Photo  :</label>
-              <input type="file" name="photo_member" required><br>
+              <input type="file" name="photo_member" accept="image/jpeg,image/png,image/gif,image/webp" required><br>
               
               <label for="address">Address  : </label>
               <textarea name="address"  placeholder="your address"></textarea><br><br>
@@ -84,7 +76,13 @@
         	
            
     </div>
+	   <div id="footer">
+        	<div class="container">
+            	<p> Copyright &copy; Your Company All Right Reserved</p>
+            </div>
+       </div>
 <!-- <! END FOOTER  --> 
+</div>
 
 	<script src="lightbox/js/jquery-1.11.0.min.js"></script>
 	<script src="lightbox/js/lightbox.js"></script>

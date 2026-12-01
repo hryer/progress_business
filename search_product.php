@@ -1,9 +1,11 @@
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <title>Services</title>
 <link href="css/style.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="lightbox/css/lightbox.css" type="text/css">
 </head>
 
 <body>
@@ -12,22 +14,7 @@
         
            <div class="container">
             <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
            		<img id="logo" src="images/logo.png">
@@ -54,60 +41,50 @@
                         .top{height: 25px;padding:10px;}
                         .top form{float:left; width: 250px;}
                     </style>
-                        <input type="text" name="search" placeholder="cari artikel">
+                        <input type="text" name="search" placeholder="cari product" value="<?php echo e($_GET['search'] ?? ''); ?>">
                         <input type="submit" value="search">
                     </form>
             </div>
             
              <?php 
-                 include "config/config.php";
-                 include "functions/dbfunctions.php";
+                $search = trim((string) ($_GET['search'] ?? ''));
+                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $view = 6;
+                $page_aktif = max(1, (int) ($_GET['page'] ?? 1));
+                $awaldata = ($page_aktif-1)*$view;
 
-                $search = $_GET['search'];
-                 $view = 6;
-                $sql = "SELECT * FROM product_tbl WHERE name_product LIKE '%$search%' ";
-                $total=query_count($sql);
-                if ($total>6) {
+                $stmt = $koneksi->prepare("SELECT COUNT(*) FROM product_tbl WHERE name_product LIKE ?");
+                $stmt->bind_param('s', $like);
+                $stmt->execute();
+                $total = (int) $stmt->get_result()->fetch_row()[0];
 
-               
-                  if(isset($_GET['page'])){
-                    $page_aktif = $_GET['page'];
-                  }else{
-                    $page_aktif = 1;
-                  }
-
-                   $awaldata = ($page_aktif-1)*$view;
-                   $sql = "SELECT * FROM product_tbl WHERE name_product LIKE '%$search%' LIMIT $awaldata,$view";  
-                }
-                $qproduct = $koneksi->query($sql); 
-                $rowproduct = $qproduct->fetch_assoc();
-                do{
+                $stmt = $koneksi->prepare("SELECT * FROM product_tbl WHERE name_product LIKE ? ORDER BY id_product LIMIT ?, ?");
+                $stmt->bind_param('sii', $like, $awaldata, $view);
+                $stmt->execute();
+                $qproduct = $stmt->get_result();
+                if ($total === 0) { ?>
+                <p style="padding:10px; clear:both;">No products found for &quot;<?php echo e($search); ?>&quot;.</p>
+             <?php }
+                while ($rowproduct = $qproduct->fetch_assoc()) {
              ?>
 
                 <div class="product_item">
-                	<div class="number_icon"><?php echo $rowproduct['id_product']?></div>
-                    <h2 class="product_title"><?php echo $rowproduct['name_product']?></h2>
-                	<a class="example-image-link" href="product/<?php echo $rowproduct['gambar_product']?>" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img width="150px" height="150px" src="product/<?php echo $rowproduct['gambar_product']?>"></a>
+                	<div class="number_icon"><?php echo (int) $rowproduct['id_product']; ?></div>
+                    <h2 class="product_title"><?php echo e($rowproduct['name_product']); ?></h2>
+                	<a class="example-image-link" href="product/<?php echo e($rowproduct['gambar_product']); ?>" data-lightbox="example-set" data-title="<?php echo e($rowproduct['name_product']); ?>"><img width="150px" height="150px" src="product/<?php echo e($rowproduct['gambar_product']); ?>"></a>
                     <p class="product_desc">
-                   <?php echo substr($rowproduct['description_product'],0,110) ?>
+                   <?php echo excerpt($rowproduct['description_product'],110); ?>
                     </p>
-                    <a href="product_detail.php?id_product=<?php echo $rowproduct['id_product']?>" class="detail_product">Read More</a>
+                    <a href="product_detail.php?id_product=<?php echo (int) $rowproduct['id_product']; ?>" class="detail_product">Read More</a>
                 </div>
                <?php 
-                    }while($rowproduct = $qproduct->fetch_assoc());
+                    }
                 ?>
          
-            <?php if ($total>6) { ?>
+            <?php if ($total>$view) { ?>
              <?php 
-                 // Jumlah data yang sebenarnya
-                    $sqltotal = "SELECT * FROM product_tbl WHERE name_product LIKE '%$search%' ";
-                    $qtotal = $koneksi->query($sqltotal);
-                    $total_data = $qtotal->num_rows;
-
-                    // hal yang didapat
-                    $total_page = ceil($total_data/$view);
-                    // ceil pembulatan ke atas
-
+                    // hal yang didapat (ceil pembulatan ke atas)
+                    $total_page = ceil($total/$view);
                 ?>
 
                 <div class="pagination" style="padding-top: 10px; height:30px; clear:both; ">
@@ -117,7 +94,7 @@
                         <?php echo $i; ?>
                       </div>
                     <?php } else{?>
-                      <a href="?page=<?php echo $i; ?>&search=<?php echo $search; ?>" class="pagelink">
+                      <a href="?page=<?php echo $i; ?>&amp;search=<?php echo urlencode($search); ?>" class="pagelink">
                         <?php echo $i; ?>
                       </a>
                   <?php } 
@@ -126,7 +103,7 @@
                 
             </div>
            <?php } ?> 
-            
+            </div>
        </div> 
     
      <style>

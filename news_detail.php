@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -14,22 +14,7 @@
            <div class="container">
 
              <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
            		<img id="logo" src="images/logo.png">
@@ -50,47 +35,48 @@
         	
             <div class="container">
             <?php 
-                $id_news= $_GET['id_news'];
-                $koneksi = new mysqli("localhost","root","","progress_business_db");
-
-                $sql = "SELECT * FROM news_tbl WHERE id_news = $id_news";
-                $query = $koneksi->query($sql);
-                $rownews = $query->fetch_assoc();
+                $id_news = (int) ($_GET['id_news'] ?? 0);
+                $stmt = $koneksi->prepare("SELECT * FROM news_tbl WHERE id_news = ?");
+                $stmt->bind_param('i', $id_news);
+                $stmt->execute();
+                $rownews = $stmt->get_result()->fetch_assoc();
+                if (!$rownews) {
             ?>
+                <div class="newsitemd">
+                    <h2 class="news_title">News not found</h2>
+                    <p class="news_desc"><a href="news.php">&laquo; Back to news</a></p>
+                </div>
+            <?php } else { ?>
  
                 <div class="newsitemd">
 					
-                    <h2 class="news_title"><?php echo $rownews['title']; ?></h2>
-                    <p class="crt_date"><?php echo $rownews['createdate']; ?></p>
+                    <h2 class="news_title"><?php echo e($rownews['title']); ?></h2>
+                    <p class="crt_date"><?php echo e($rownews['createdate']); ?></p>
                     <div class="clear"></div>
                     <p class="news_desc">
-                    <img src="news_images/<?php echo $rownews['images']; ?>" align="left"> 
-                      <?php echo $rownews['description']; ?>
+                    <img src="news_images/<?php echo e($rownews['images']); ?>" align="left"> 
+                      <?php echo nl2br(e($rownews['description'])); ?>
                     </p>
                 </div>
 
                 <?php if(isset($_SESSION['username'])){ 
-                    $session_username= $_SESSION['username'];
-                    $sql_user = "SELECT * FROM user_tbl WHERE username ='$session_username'";
-                    $quser = $koneksi->query($sql_user);
-                    $rowuser = $quser->fetch_assoc();
-
+                    $stmt = $koneksi->prepare("SELECT * FROM user_tbl WHERE username = ?");
+                    $stmt->bind_param('s', $_SESSION['username']);
+                    $stmt->execute();
+                    $rowuser = $stmt->get_result()->fetch_assoc() ?: [];
                   ?>
 
                  <form class="comment_form" action="process/adding_comment.php" method="post">				<h4>Leave A Comment</h4>
                     
                     <input type="hidden" name="id_news" value="<?php echo $id_news; ?>"><br>
-                    
-                    <input type="hidden" name="photo_member" value="<?php echo $rowuser['photo_member']; ?>">
-                    
 
-                    <input type="email" placeholder="Email" name="email" required
-                    value="<?php echo $rowuser['email']; ?>"><br>
+                    <input type="email" placeholder="Email" name="email" readonly
+                    value="<?php echo e($rowuser['email'] ?? ''); ?>"><br>
 
-                    <input type="text" placeholder="Username" name="username" required 
-                    value="<?php echo $rowuser['username']; ?> "><br>
+                    <input type="text" placeholder="Username" name="username" readonly
+                    value="<?php echo e($_SESSION['username']); ?>"><br>
 
-                    <textarea name="comment" placeholder="Your Comment" required></textarea><br>
+                    <textarea name="comment" placeholder="Your Comment" required maxlength="2000"></textarea><br>
                 	<input type="submit" value="Comment">
                  </form>
            <?php }else{?>
@@ -99,27 +85,28 @@
                  <div class="comment_wrap">
 
                  <?php 
-                        $sql_news_comment = "SELECT * FROM news_comment_tbl WHERE id_news = '$id_news'";
-
-                        $qcomment = $koneksi->query($sql_news_comment);
+                        $stmt = $koneksi->prepare("SELECT * FROM news_comment_tbl WHERE id_news = ? ORDER BY createdate, id_comment");
+                        $stmt->bind_param('i', $id_news);
+                        $stmt->execute();
+                        $qcomment = $stmt->get_result();
                   ?>
-                 	<h1>Comments (<?php echo mysqli_num_rows($qcomment); ?>)</h1>
-                    <?php While ($rowcomment = $qcomment->fetch_assoc()){ ?>
+                 	<h1>Comments (<?php echo $qcomment->num_rows; ?>)</h1>
+                    <?php while ($rowcomment = $qcomment->fetch_assoc()){ ?>
                     <div class="comment_list">
                     	<div class="user_photo">
-                         <img src="photo_member/<?php echo $rowcomment['photo_member']; ?>" />
+                         <img src="photo_member/<?php echo e($rowcomment['photo_member'] ?: 'profile-4.jpg'); ?>" />
                         </div>
                         <div class="box_desc">
-                          <h2><?php echo $rowcomment['username']; ?></h2>
-                          <p> <?php echo $rowcomment['comment']; ?> </p>
-                          <span><?php echo $rowcomment['createdate']; ?></span>
+                          <h2><?php echo e($rowcomment['username']); ?></h2>
+                          <p> <?php echo nl2br(e($rowcomment['comment'])); ?> </p>
+                          <span><?php echo e($rowcomment['createdate']); ?></span>
                         </div>
     
                     </div>
                     <?php } ?>
                  
                  </div>
-                 
+            <?php } ?>
                  
          		
             </div><!--- END CONTENT Container -->

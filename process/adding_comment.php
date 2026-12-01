@@ -1,23 +1,35 @@
 <?php 
-	
-	include "../config/config.php";
+	include_once __DIR__ . "/../config/config.php";
 
-	$id_news = $_POST['id_news'];
-	$username = $_POST['username'];
-	$email = $_POST['email'];
-	$comment = $_POST['comment'];
-	$photo = $_POST['photo_member'];
+	if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+		redirect('news.php');
+	}
 
-	$sql = "INSERT INTO news_comment_tbl 
-			(id_news,username,email,photo_member,comment,createdate)
-			VALUES
-			('$id_news','$username','$email','$photo','$comment',now())";
+	$id_news = (int) ($_POST['id_news'] ?? 0);
+	$comment = trim((string) ($_POST['comment'] ?? ''));
 
-		$qcomment = $koneksi->query($sql);
+	// Only logged-in members may comment; name, email and photo come from their account.
+	if (!isset($_SESSION['username'])) {
+		redirect("news_detail.php?id_news=$id_news");
+	}
 
-		
-		header("location:../news_detail.php?id_news=$id_news");
+	$stmt = $koneksi->prepare("SELECT username, email, photo_member FROM user_tbl WHERE username = ?");
+	$stmt->bind_param('s', $_SESSION['username']);
+	$stmt->execute();
+	$rowuser = $stmt->get_result()->fetch_assoc();
 
+	$stmt = $koneksi->prepare("SELECT id_news FROM news_tbl WHERE id_news = ?");
+	$stmt->bind_param('i', $id_news);
+	$stmt->execute();
+	$exists = $stmt->get_result()->fetch_assoc();
 
+	if ($rowuser && $exists && $comment !== '') {
+		$comment = mb_substr($comment, 0, 2000, 'UTF-8');
+		$stmt = $koneksi->prepare("INSERT INTO news_comment_tbl 
+				(id_news,username,email,photo_member,comment,createdate)
+				VALUES (?,?,?,?,?,now())");
+		$stmt->bind_param('issss', $id_news, $rowuser['username'], $rowuser['email'], $rowuser['photo_member'], $comment);
+		$stmt->execute();
+	}
 
- ?>
+	redirect("news_detail.php?id_news=$id_news");

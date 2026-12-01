@@ -259,3 +259,31 @@ text-align:justify; }
 .form_regis input[type=text],[type=email],[type=password],textarea,[type=submit]{
 	padding: 5px
 }
+
+/* DEMO LOGIN HINT */
+.demo_box{
+	position: absolute;
+	top: 52px;
+	right: 20px;
+	white-space: nowrap;
+	font-size: 12px;
+	color: #ddd;
+	background: rgba(0,0,0,0.55);
+	border: 1px solid #4f9a00;
+	border-radius: 3px;
+	padding: 3px 6px;
+}
+.demo_box strong{ color: #eed552; }
+.demo_box code{ color: #fff; font-family: inherit; font-weight: bold; }
+.demo_box button{
+	background-color: #4f9a00;
+	color: #fff;
+	border: 0;
+	border-radius: 3px;
+	padding: 1px 6px;
+	margin-left: 4px;
+	cursor: pointer;
+	font-size: 11px;
+}
+.demo_box button:hover{ background-color: #336001; }
+.login_error{ color: #fff; background: #a40000; padding: 8px; margin: 10px 0; border-radius: 3px; }

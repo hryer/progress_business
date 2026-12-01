@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php include_once __DIR__ . '/config/config.php'; ?>
 <!doctype html>
 <html>
 <head>
@@ -14,22 +14,7 @@
            <div class="container">
 
              <div id="container" clear:both;>
-          <div class="login" style="height: 30px; float: right;">
-          <?php if (isset($_SESSION['username'])){ ?>
-
-          <p class="welcome">
-            Halo, Selamat Datang <?php echo $_SESSION['username']; ?>
-            <a href="process/logout_submit.php">Log Out</a>
-          </p>
-          <?php }else{ ?>
-          <form action="process/login_submit.php" method="post" class="member_frm_lgn">
-            <input type="text" name="username" placeholder="username" required>
-            <input type="password" name="password" placeholder="password" required>
-            <input type="submit" value="Login" >
-            <a href="register.php"><input type="button" value="Register"></a>
-          </form>
-          <?php } ?>
-          </div>
+<?php include __DIR__ . '/inc/header_login.php'; ?>
         </div>
 
            		<img id="logo" src="images/logo.png">
@@ -50,34 +35,30 @@
         	
             <div class="container">
             <?php 
-                include "config/config.php";
-                $id_product= $_GET['id_product'];
-                
-
-                $sql = "SELECT * FROM product_tbl WHERE id_product = $id_product";
-                $query = $koneksi->query($sql);
-                $rowproduct = $query->fetch_assoc();
+                $id_product = (int) ($_GET['id_product'] ?? 0);
+                $stmt = $koneksi->prepare("SELECT * FROM product_tbl WHERE id_product = ?");
+                $stmt->bind_param('i', $id_product);
+                $stmt->execute();
+                $rowproduct = $stmt->get_result()->fetch_assoc();
+                if (!$rowproduct) {
             ?>
+                <div class="newsitemd">
+                    <h2 class="news_title">Product not found</h2>
+                    <p class="news_desc"><a href="products.php">&laquo; Back to products</a></p>
+                </div>
+            <?php } else { ?>
  
                 <div class="newsitemd">
 					
-                    <h2 class="news_title"><?php echo $rowproduct['name_product']; ?></h2>
-                    <p class="crt_date"><?php echo $rowproduct['createdate']; ?></p>
+                    <h2 class="news_title"><?php echo e($rowproduct['name_product']); ?></h2>
+                    <p class="crt_date"><?php echo e($rowproduct['createdate']); ?></p>
                     <div class="clear"></div>
                     <p class="news_desc">
-                    <img src="product/<?php echo $rowproduct['gambar_product']; ?>" align="left"> 
-                      <?php echo $rowproduct['description_product']; ?>
+                    <img src="product/<?php echo e($rowproduct['gambar_product']); ?>" align="left"> 
+                      <?php echo nl2br(e($rowproduct['description_product'])); ?>
                     </p>
                 </div>
 
-                 <form class="comment_form" action="process/adding_comment.php" method="post">				<h4>Leave A Comment</h4>
-                    <input type="hidden" name="id_news" value="#"><br>
-                    <input type="email" placeholder="Email" name="email" required><br>
-                    <input type="text" placeholder="Username" name="username" required><br>
-                    <textarea name="comment" placeholder="Your Comment" required></textarea><br>
-                	<input type="submit" value="Comment">
-                 </form>
-           
                  <div class="comment_wrap">
                  	<h1>Comments (4)</h1>
                    
@@ -130,8 +111,7 @@
                     </div>
                  
                  </div>
-                 
-                 
+            <?php } ?>
          		
             </div><!--- END CONTENT Container -->
             
