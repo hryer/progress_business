@@ -130,7 +130,7 @@ function page_end(): void
       </ul>
     </div>
     <div class="legal">
-      <p>&copy; <?php echo date('Y'); ?> Progress Business Company. All rights reserved.</p>
+      <p>&copy; 2014 Progress Business Company. All rights reserved.</p>
       <p>Demo site, data resets nightly.</p>
     </div>
   </div>
