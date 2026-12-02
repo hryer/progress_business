@@ -12,6 +12,9 @@
 	$city = trim((string) ($_POST['city'] ?? ''));
 	$address = trim((string) ($_POST['address'] ?? ''));
 
+	// Keep what was typed (never the password) so the form can be refilled after an error.
+	$_SESSION['register_old'] = compact('username', 'email', 'gender', 'city', 'address');
+
 	if ($username === '' || mb_strlen($username) > 50 || $password === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $city === '') {
 		redirect('register.php?error=invalid');
 	}
@@ -35,6 +38,8 @@
 	$stmt->execute();
 
 	// Log the new member straight in.
+	unset($_SESSION['register_old']);
 	session_regenerate_id(true);
 	$_SESSION['username'] = $username;
+	flash('success', 'Welcome, ' . $username . '! Your member account is ready.');
 	redirect('index.php');

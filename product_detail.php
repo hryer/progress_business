@@ -1,128 +1,73 @@
-<?php include_once __DIR__ . '/config/config.php'; ?>
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Product Detail</title>
-<link href="css/style.css" rel="stylesheet" type="text/css">
-</head>
+<?php
+include_once __DIR__ . '/config/config.php';
+include_once __DIR__ . '/inc/layout.php';
 
-<body>
-<div id="wrapper">
-  <div id="header">
-        
-           <div class="container">
+$id_product = (int) ($_GET['id_product'] ?? 0);
+$stmt = $koneksi->prepare('SELECT * FROM product_tbl WHERE id_product = ?');
+$stmt->bind_param('i', $id_product);
+$stmt->execute();
+$rowproduct = $stmt->get_result()->fetch_assoc();
 
-             <div id="container" clear:both;>
-<?php include __DIR__ . '/inc/header_login.php'; ?>
+if (!$rowproduct) {
+    http_response_code(404);
+    page_start('Product not found', 'products');
+    echo '<section class="section"><div class="container">';
+    empty_state('Product not found', 'The product you are looking for does not exist or is no longer offered.', 'box', url('products.php'), 'Back to products', 'h1');
+    echo '</div></section>';
+    page_end();
+    exit;
+}
+
+$stmt = $koneksi->prepare('SELECT * FROM product_tbl WHERE id_product <> ? ORDER BY id_product LIMIT 3');
+$stmt->bind_param('i', $id_product);
+$stmt->execute();
+$others = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$img = url('product/' . $rowproduct['gambar_product']);
+
+page_start($rowproduct['name_product'], 'products', ['description' => mb_substr(trim($rowproduct['description_product']), 0, 150, 'UTF-8')]);
+?>
+<section class="page-hero">
+  <div class="container">
+    <ol class="crumbs"><li><a href="<?php echo e(url('products.php')); ?>">Products</a></li><li aria-current="page"><?php echo e($rowproduct['name_product']); ?></li></ol>
+    <h1><?php echo e($rowproduct['name_product']); ?></h1>
+    <p>Product no. <?php echo str_pad((string) (int) $rowproduct['id_product'], 2, '0', STR_PAD_LEFT); ?> in our catalogue.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container">
+    <div class="product-detail">
+      <a class="card media" href="<?php echo e($img); ?>" data-lightbox="product" data-title="<?php echo e($rowproduct['name_product']); ?>">
+        <img src="<?php echo e($img); ?>" alt="<?php echo e($rowproduct['name_product']); ?>" width="480" height="480">
+        <span class="visually-hidden">Enlarge image</span>
+      </a>
+      <div class="card card-pad info">
+        <div class="meta"><span><?php echo icon('calendar'); ?>Listed <?php echo e(nice_date($rowproduct['createdate'])); ?></span><span class="badge">Available</span></div>
+        <div class="desc">
+          <?php foreach (preg_split('/\R\s*\R/', trim($rowproduct['description_product'])) as $p) { ?>
+            <p><?php echo nl2br(e(trim($p))); ?></p>
+          <?php } ?>
         </div>
-
-           		<img id="logo" src="images/logo.png">
-                <div id="menu">
-                	<ul>
-                    	 <li class="nav1"><a href="index.php">HOME</a></li>
-                        <li class="nav2"><a href="news.php">NEWS</a></li>
-                        <li class="nav3"><a href="products.php">PRODUCTS</a></li>
-                        <li class="nav4"><a href="contact.php">CONTACT</a></li> 
-                        <li class="nav5"><a href="gallery.php">GALLERY</a></li>
-                    </ul>
-                </div>
-           </div>
-            
-     </div>
-    <div id="greenLine"></div>
-   		<div id="content">
-        	
-            <div class="container">
-            <?php 
-                $id_product = (int) ($_GET['id_product'] ?? 0);
-                $stmt = $koneksi->prepare("SELECT * FROM product_tbl WHERE id_product = ?");
-                $stmt->bind_param('i', $id_product);
-                $stmt->execute();
-                $rowproduct = $stmt->get_result()->fetch_assoc();
-                if (!$rowproduct) {
-            ?>
-                <div class="newsitemd">
-                    <h2 class="news_title">Product not found</h2>
-                    <p class="news_desc"><a href="products.php">&laquo; Back to products</a></p>
-                </div>
-            <?php } else { ?>
- 
-                <div class="newsitemd">
-					
-                    <h2 class="news_title"><?php echo e($rowproduct['name_product']); ?></h2>
-                    <p class="crt_date"><?php echo e($rowproduct['createdate']); ?></p>
-                    <div class="clear"></div>
-                    <p class="news_desc">
-                    <img src="product/<?php echo e($rowproduct['gambar_product']); ?>" align="left"> 
-                      <?php echo nl2br(e($rowproduct['description_product'])); ?>
-                    </p>
-                </div>
-
-                 <div class="comment_wrap">
-                 	<h1>Comments (4)</h1>
-                   
-                 	<div class="comment_list">
-                    	<div class="user_photo">
-                         <img src="photo_member/profile-5.png" />
-                        </div>
-                        <div class="box_desc">
-                          <h2>Gladis</h2>
-                          <p> Mauris tincidunt, nulla quis rhoncus malesuada, nibh ante pulvinar dolor, ut lacinia libero risus nec orci.tiam auctor tincidunt augue at pharetra. Morbi velit eros, sagittis in facilisis non, rhoncus </p>
-                          <span>2014-03-28 11:41:11</span>
-                        </div>
-    
-                    </div>
-                    
-                    <div class="comment_list">
-                    	<div class="user_photo">
-                         <img src="photo_member/profile-2.jpg" />
-                        </div>
-                        <div class="box_desc">
-                          <h2>Supriadi</h2>
-                          <p> Mauris tincidunt, nulla quis rhoncus malesuada, nibh ante pulvinar dolor, ut lacinia libero risus nec orci.tiam auctor tincidunt augue at pharetra. Morbi velit eros, sagittis in facilisis non, rhoncus </p>
-                          <span>2014-03-28 11:41:11</span>
-                        </div>
-    
-                    </div>
-                    
-                    <div class="comment_list">
-                    	<div class="user_photo">
-                         <img src="photo_member/profile-1.jpg" />
-                        </div>
-                        <div class="box_desc">
-                          <h2>Kodir</h2>
-                          <p> Mauris tincidunt, nulla quis rhoncus malesuada, nibh ante pulvinar dolor, ut lacinia libero risus nec orci.tiam auctor tincidunt augue at pharetra. Morbi velit eros, sagittis in facilisis non, rhoncus </p>
-                          <span>2014-03-28 11:41:11</span>
-                        </div>
-    
-                    </div>
-                    
-                    <div class="comment_list">
-                    	<div class="user_photo">
-                         <img src="photo_member/profile-3.jpg" />
-                        </div>
-                        <div class="box_desc">
-                          <h2>Parno</h2>
-                          <p> Mauris tincidunt, nulla quis rhoncus malesuada, nibh ante pulvinar dolor, ut lacinia libero risus nec orci.tiam auctor tincidunt augue at pharetra. Morbi velit eros, sagittis in facilisis non, rhoncus </p>
-                          <span>2014-03-28 11:41:11</span>
-                        </div>
-    
-                    </div>
-                 
-                 </div>
-            <?php } ?>
-         		
-            </div><!--- END CONTENT Container -->
-            
+        <ul class="feature-list">
+          <li><?php echo icon('check'); ?><span>Fixed price agreed before we start</span></li>
+          <li><?php echo icon('check'); ?><span>A named consultant as your single point of contact</span></li>
+          <li><?php echo icon('check'); ?><span>Can be combined with any other service</span></li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="<?php echo e(url('contact.php')); ?>"><?php echo icon('mail'); ?> Ask about this product</a>
+          <a class="btn" href="<?php echo e(url('products.php')); ?>"><?php echo icon('arrow-left'); ?> All products</a>
         </div>
-		<div id="footer">
-        
-        	<div class="container">
-            	<p> Copyright &copy; Your Company All Right Reserved</p>
-            </div>
-        
-        </div>
-</div>
-</body>
-</html>
+      </div>
+    </div>
+  </div>
+</section>
+<?php if ($others) { ?>
+<section class="section-tight">
+  <div class="container">
+    <div class="section-head"><h2>Other services</h2></div>
+    <div class="product-grid">
+      <?php foreach ($others as $row) { product_card($row); } ?>
+    </div>
+  </div>
+</section>
+<?php } ?>
+<?php page_end();

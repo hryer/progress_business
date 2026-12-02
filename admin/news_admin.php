@@ -1,157 +1,102 @@
-<?php include_once __DIR__ . '/inc/auth.php'; ?>
-<!doctype html>
-<html> 
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<title>Admin | Progress Business</title> 
-<link rel="stylesheet" type="text/css" href="css/style.css" media="screen" />
-<link rel="stylesheet" type="text/css" href="css/navi.css" media="screen" />
-<link rel="icon" type="image/png" href="img/admin-button-icon-hi.png"/>
-<script type="text/javascript" src="js/jquery-1.7.2.min.js"></script>
-<script type="text/javascript" src="js/togel_menu.js"></script>
-<style>.hide{ display:none !important;  /*visibility:hidden;*/ } </style>
-</head>
-<body>
-<div class="wrap">
-	<div id="header">
-		<div id="top">
-			<div class="left">
-				<p>Welcome, <strong><?php echo e($_SESSION['admin']); ?></strong> [ <a href="process/logout_admin.php">logout</a> ]</p>
-			</div>
-			<div class="right">
-				<div class="align-right">
-					<span style="float:left;">Today :</span><p id="date"><strong></strong></p>
-				</div>
-			</div>
-		</div>
-		<div id="nav"> 
-			<ul>
-				<li class="upp"><a href="news_admin.php">News</a>
-				</li>
-			</ul>
-		</div>
-	</div>
-	
-	<div id="content">
-		<div id="sidebar">
-			<div class="box">
-				<div class="h_title">&#8250; Menu Content</div>
-				<ul id="home">
-					<li class="b1"><a class="icon page" href="news_admin.php">News </a></li>
-				</ul>
-			</div>
-		</div>
-		<div id="main">
-        
-        
-		  <div class="clear"></div>
-          
-			
-			
-			<div class="full_w">
-				<div class="h_title">Manage pages - News</div>
-				<h2>News</h2><?php //judul table ?>
-				<p>Ini adalah Content Berita, untuk menambah berita baru, silahkan menginput berita pada Form dibawah</p>
-                <a href="form_add_news.php" style="float:right; margin-bottom:0px;"> 
-                <button type="submit" class="add">Add News</button>
-                </a>
-				
-				<div class="entry">
-					<div class="sep"></div>
-				</div>
-               
+<?php
+include_once __DIR__ . '/inc/auth.php';
+include_once __DIR__ . '/inc/layout.php';
 
-                
-				<table>
-					<thead>
-						<tr>
-							<th scope="col">Id News</th>
-							<th scope="col">Title</th>
-							<th scope="col">Image</th>
-							<th scope="col">Synopsis</th>
-                            <th scope="col">Create Date</th>
-							<th scope="col" style="width: 65px;">Modify</th>
-						</tr>
-					</thead>
-						<?php 
-								$view = 5;
-								$page_aktif = max(1, (int) ($_GET['page'] ?? 1));
-								$awaldata = ($page_aktif-1)*$view;
+$view = 5;
+$total_data = (int) $koneksi->query('SELECT COUNT(*) FROM news_tbl')->fetch_row()[0];
+$total_page = max(1, (int) ceil($total_data / $view));
+$page_aktif = max(1, (int) ($_GET['page'] ?? 1));
+$awaldata = ($page_aktif - 1) * $view;
 
-								$stmt = $koneksi->prepare("SELECT * FROM news_tbl ORDER BY createdate DESC, id_news DESC LIMIT ?, ?");
-								$stmt->bind_param('ii', $awaldata, $view);
-								$stmt->execute();
-								$qnews = $stmt->get_result();
-                		?>
-					<tbody>
-						<?php while ($rownews = $qnews->fetch_assoc()) { ?>
-						<tr>
-							<td class="align-center"><?php echo (int) $rownews['id_news']; ?></td>
-							<td><?php echo e($rownews['title']); ?></td>
-							<td>
-                            	<img style="width:100%; height: 150px;" src="../news_images/<?php echo e($rownews['images']); ?>" />
-                            </td>
-                            <td><?php echo excerpt($rownews['description'],100); ?></td>
-							<td><?php echo e($rownews['createdate']); ?></td>
-							
-							<td>
-								<a href="form_edit_news.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="table-icon edit" title="Edit"></a>
-								<a href="../news_detail.php?id_news=<?php echo (int) $rownews['id_news']; ?>" class="table-icon archive" title=" View Comment"></a>
-								<form action="process/delete_news.php" method="post" style="display:inline; margin:0;" onsubmit="return confirm('Delete this news?');">
-									<input type="hidden" name="id_news" value="<?php echo (int) $rownews['id_news']; ?>">
-									<input type="hidden" name="token" value="<?php echo e($_SESSION['csrf']); ?>">
-									<button type="submit" class="table-icon delete" title="Delete" style="border:0; padding:0; width:16px; height:16px; vertical-align:middle; cursor:pointer;"></button>
-								</form>
-							</td>
-						</tr>
-						<?php } ?>
-					</tbody>
-				</table>
-				
-				  <?php 
-                    $total_data = (int) $koneksi->query("SELECT COUNT(*) FROM news_tbl")->fetch_row()[0];
-                    // hal yang didapat (ceil pembulatan ke atas)
-                    $total_page = ceil($total_data/$view);
-                ?>
+$stmt = $koneksi->prepare(
+    'SELECT n.*, (SELECT COUNT(*) FROM news_comment_tbl c WHERE c.id_news = n.id_news) AS comments
+     FROM news_tbl n ORDER BY n.createdate DESC, n.id_news DESC LIMIT ?, ?'
+);
+$stmt->bind_param('ii', $awaldata, $view);
+$stmt->execute();
+$rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-				<div class="entry">
-					<div class="pagination">
-					<?php for ($i=1;$i<=$total_page;$i++) {?>
-						<?php if($i == $page_aktif){ ?>
-							<span class="active"><?php echo $i; ?></span>
-						<?php }else{?>
-							<a href="?page=<?php echo $i  ?>"><?php echo $i ?></a>
-						<?php } ?>
-					<?php } ?>
-					</div>
-                    
-					<div class="sep hide"></div>		
-				  <a class="button add hide" href="">Add new page</a> <a class="button hide" href="">Categories</a> 
-				</div>
-        
-			</div>
-            
-      
-	  </div>
-		<div class="clear"></div>
-	</div>
+$stats = $koneksi->query(
+    'SELECT (SELECT COUNT(*) FROM news_comment_tbl) AS comments, (SELECT COUNT(*) FROM user_tbl) AS members, (SELECT COUNT(*) FROM product_tbl) AS products'
+)->fetch_assoc();
 
-	<div id="footer">
-		<div class="left">
-			<p>Admin Panel: <a href="../index.php">Progress Business</a></p>
-		</div>
-		<div class="right">
-			<p>@ 2017 </p>
-		</div>
-	</div>
-</div>
+admin_start('News', 'news');
+?>
+<header class="admin-page-head">
+  <div>
+    <p class="eyebrow">Content</p>
+    <h1>News</h1>
+    <p>Write, edit and remove the articles shown on the public News page.</p>
+  </div>
+  <a class="btn btn-dark" href="form_add_news.php"><?php echo icon('plus'); ?> Add News</a>
+</header>
 
-</body>
+<ul class="stat-grid" aria-label="Site totals">
+  <li class="card stat"><span class="stat-icon"><?php echo icon('news'); ?></span><span><b><?php echo $total_data; ?></b><small>Articles</small></span></li>
+  <li class="card stat"><span class="stat-icon"><?php echo icon('message'); ?></span><span><b><?php echo (int) $stats['comments']; ?></b><small>Comments</small></span></li>
+  <li class="card stat"><span class="stat-icon"><?php echo icon('users'); ?></span><span><b><?php echo (int) $stats['members']; ?></b><small>Members</small></span></li>
+  <li class="card stat"><span class="stat-icon"><?php echo icon('box'); ?></span><span><b><?php echo (int) $stats['products']; ?></b><small>Products</small></span></li>
+</ul>
 
-<script>
-var d = new Date();
-document.getElementById("date").innerHTML = d.toDateString();
-</script>
-
-</html>
-
+<section class="card table-card" aria-labelledby="table-title">
+  <div class="table-card-head">
+    <h2 id="table-title">All articles <span class="badge"><?php echo $total_data; ?></span></h2>
+    <p class="muted">Newest first</p>
+  </div>
+  <?php if ($rows) { ?>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Article</th>
+          <th scope="col" class="col-synopsis">Synopsis</th>
+          <th scope="col" class="col-num">Comments</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($rows as $rownews) { $id = (int) $rownews['id_news']; ?>
+        <tr>
+          <td data-label="Article">
+            <div class="cell-article">
+              <img src="../news_images/<?php echo e($rownews['images']); ?>" alt="" width="72" height="56" loading="lazy">
+              <div>
+                <strong><?php echo e($rownews['title']); ?></strong>
+                <small>#<?php echo $id; ?> · <?php echo e(nice_date($rownews['createdate'])); ?>, <?php echo e(date('H:i', strtotime($rownews['createdate']))); ?></small>
+              </div>
+            </div>
+          </td>
+          <td class="col-synopsis" data-label="Synopsis"><?php echo excerpt(trim($rownews['description']), 110); ?>&hellip;</td>
+          <td class="col-num" data-label="Comments"><?php echo (int) $rownews['comments']; ?></td>
+          <td class="col-actions">
+            <div class="row-actions">
+              <a class="btn btn-sm" href="form_edit_news.php?id_news=<?php echo $id; ?>"><?php echo icon('edit'); ?> Edit<span class="visually-hidden"> <?php echo e($rownews['title']); ?></span></a>
+              <a class="btn btn-sm btn-icon" href="../news_detail.php?id_news=<?php echo $id; ?>" title="View on site and see comments"><?php echo icon('eye'); ?><span class="visually-hidden">View <?php echo e($rownews['title']); ?> on the site</span></a>
+              <form action="process/delete_news.php" method="post" data-confirm="&ldquo;<?php echo e($rownews['title']); ?>&rdquo; and its comments will be deleted. This cannot be undone.">
+                <input type="hidden" name="id_news" value="<?php echo $id; ?>">
+                <input type="hidden" name="token" value="<?php echo e($_SESSION['csrf']); ?>">
+                <button type="submit" class="btn btn-sm btn-icon btn-danger-ghost" title="Delete"><?php echo icon('trash'); ?><span class="visually-hidden">Delete <?php echo e($rownews['title']); ?></span></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <?php } ?>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">
+    <p class="muted">Showing <?php echo $awaldata + 1; ?>&ndash;<?php echo $awaldata + count($rows); ?> of <?php echo $total_data; ?></p>
+    <?php
+      pagination($page_aktif, $total_page, fn ($i) => '?page=' . $i, 'Article pages');
+    ?>
+  </div>
+  <?php } else { ?>
+  <div class="table-empty">
+    <span class="empty-icon"><?php echo icon('news'); ?></span>
+    <h2><?php echo $total_data === 0 ? 'No articles yet' : 'This page is empty'; ?></h2>
+    <p class="muted"><?php echo $total_data === 0 ? 'Write the first article and it will appear on the public News page.' : 'There are no articles on this page.'; ?></p>
+    <a class="btn btn-primary" href="<?php echo $total_data === 0 ? 'form_add_news.php' : 'news_admin.php'; ?>"><?php echo $total_data === 0 ? 'Add the first article' : 'Back to page 1'; ?></a>
+  </div>
+  <?php } ?>
+</section>
+<?php admin_end();
