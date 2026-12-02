@@ -1,90 +1,72 @@
-<?php include_once __DIR__ . '/config/config.php'; ?>
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Services</title>
-<link href="css/style.css" rel="stylesheet" type="text/css">
-</head>
+<?php
+include_once __DIR__ . '/config/config.php';
+include_once __DIR__ . '/inc/layout.php';
 
-<body>
-<div id="wrapper">
-  <div id="header">
-        
-           <div class="container">
+if (isset($_SESSION['username'])) {
+    redirect('index.php');
+}
 
-            <div id="container" clear:both;>
-<?php include __DIR__ . '/inc/header_login.php'; ?>
+$errors = [
+    'invalid' => 'Please fill in all required fields with valid values.',
+    'taken' => 'That username is already taken, please choose another one.',
+    'photo' => 'Please upload a photo (JPG, PNG, GIF or WEBP, max 2 MB).',
+];
+$error = isset($_GET['error'], $errors[$_GET['error']]) ? $_GET['error'] : null;
+$old = $_SESSION['register_old'] ?? [];
+unset($_SESSION['register_old']);
+$v = fn ($k, $d = '') => e($old[$k] ?? $d);
+
+page_start('Become a member', '', ['description' => 'Register as a Progress Business member.']);
+?>
+<div class="container auth-wrap">
+  <form class="card card-pad auth-card wide form_regis" action="<?php echo e(url('process/register_submit.php')); ?>" method="post" enctype="multipart/form-data">
+    <p class="eyebrow">Membership</p>
+    <h1>Register member</h1>
+    <p class="sub">Members can comment on news articles. It takes a minute and is free.</p>
+    <?php if ($error) { alert('error', $errors[$error]); } ?>
+
+    <div class="form-grid cols-2">
+      <div class="field">
+        <label for="reg-username">Username <span class="req" aria-hidden="true">*</span></label>
+        <input id="reg-username" type="text" name="username" autocomplete="username" required maxlength="50" value="<?php echo $v('username'); ?>"<?php echo $error === 'taken' ? ' aria-invalid="true"' : ''; ?>>
+      </div>
+      <div class="field">
+        <label for="reg-password">Password <span class="req" aria-hidden="true">*</span></label>
+        <input id="reg-password" type="password" name="password" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="reg-email">Email <span class="req" aria-hidden="true">*</span></label>
+        <input id="reg-email" type="email" name="email" autocomplete="email" required value="<?php echo $v('email'); ?>">
+      </div>
+      <div class="field">
+        <label for="reg-city">City <span class="req" aria-hidden="true">*</span></label>
+        <input id="reg-city" type="text" name="city" autocomplete="address-level2" required value="<?php echo $v('city'); ?>">
+      </div>
+      <fieldset class="field span-2">
+        <legend>Gender</legend>
+        <div class="choice-row">
+          <label class="choice"><input type="radio" name="gender" value="male"<?php echo ($old['gender'] ?? 'male') === 'male' ? ' checked' : ''; ?>> Male</label>
+          <label class="choice"><input type="radio" name="gender" value="female"<?php echo ($old['gender'] ?? '') === 'female' ? ' checked' : ''; ?>> Female</label>
         </div>
-
-           		<img id="logo" src="images/logo.png">
-                <div id="menu">
-                	<ul>
-                    	 <li class="nav1"><a href="index.php">HOME</a></li>
-                        <li class="nav2"><a href="news.php">NEWS</a></li>
-                        <li class="nav3"><a href="products.php">PRODUCTS</a></li>
-                        <li class="nav4"><a href="contact.php">CONTACT</a></li> 
-                        <li class="nav5"><a href="gallery.php">GALLERY</a></li>
-                    </ul>
-                </div>
-           </div>
-            
-     </div>
-   <!--  END HEADER  -->
-   <div id="greenLine"></div> 
-    <div id="content">
-        <div class="container">
-            <form class="form_regis" action="process/register_submit.php" method="post" enctype="multipart/form-data">
-            
-            <h1>Register Member</h1>
-            <?php
-              $errors = ['invalid' => 'Please fill in all required fields with valid values.',
-                         'taken' => 'That username is already taken, please choose another one.',
-                         'photo' => 'Please upload a photo (JPG, PNG, GIF or WEBP, max 2 MB).'];
-              if (isset($_GET['error'], $errors[$_GET['error']])) { ?>
-              <p class="login_error"><?php echo e($errors[$_GET['error']]); ?></p>
-            <?php } ?>
-
-              <label for="Username">Username</label>
-              <input type="text" name="username" placeholder="Username" required><br>
-
-              <label for="Password">Password</label>
-              <input type="password" name="password" placeholder="Password" required><br>
-
-              <label for="Email">Email  : </label>
-              <input type="email" name="email" placeholder="Email" required><br>
-
-              <label for="gender">Gender</label>
-              <p both:clear;>male</p><input type="radio" name="gender" id="gender" value="male" checked>
-              <p both:clear;>female</p><input type="radio" name="gender" id="gender" value="female"><br> 
-              
-
-              <label for="city">City  :</label>
-              <input type="text" name="city" placeholder="city" required><br>
-
-              <label for="Photo">Photo  :</label>
-              <input type="file" name="photo_member" accept="image/jpeg,image/png,image/gif,image/webp" required><br>
-              
-              <label for="address">Address  : </label>
-              <textarea name="address"  placeholder="your address"></textarea><br><br>
-
-              <input type="submit" value="Register">
-
-
-            </form>
+      </fieldset>
+      <div class="field span-2">
+        <label for="reg-photo">Profile photo <span class="req" aria-hidden="true">*</span></label>
+        <div class="file-drop">
+          <span class="preview"><?php echo icon('user'); ?></span>
+          <input id="reg-photo" type="file" name="photo_member" accept="image/jpeg,image/png,image/gif,image/webp" required aria-describedby="reg-photo-hint"<?php echo $error === 'photo' ? ' aria-invalid="true"' : ''; ?>>
         </div>
-        	
-           
+        <p class="hint" id="reg-photo-hint">JPG, PNG, GIF or WEBP, up to 2 MB. Shown next to your comments.</p>
+      </div>
+      <div class="field span-2">
+        <label for="reg-address">Address</label>
+        <textarea id="reg-address" name="address" autocomplete="street-address" rows="3"><?php echo $v('address'); ?></textarea>
+      </div>
     </div>
-	   <div id="footer">
-        	<div class="container">
-            	<p> Copyright &copy; Your Company All Right Reserved</p>
-            </div>
-       </div>
-<!-- <! END FOOTER  --> 
+    <div class="form-actions">
+      <p class="hint mb-0"><span class="req">*</span> Required</p>
+      <button class="btn btn-primary" type="submit"><?php echo icon('user-plus'); ?> Create account</button>
+    </div>
+    <p class="switch">Already a member? <a href="<?php echo e(url('login.php')); ?>">Log in</a></p>
+  </form>
 </div>
-
-	<script src="lightbox/js/jquery-1.11.0.min.js"></script>
-	<script src="lightbox/js/lightbox.js"></script>
-</body>
-</html>
+<?php page_end();

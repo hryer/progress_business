@@ -45,3 +45,34 @@ Demo accounts (also shown on the login forms):
 |--------|----------------------------|----------|-----------|
 | Admin  | `/admin/`                  | admin    | admin123  |
 | Member | login box in the site header | demo   | demo123   |
+
+## Tests (Playwright e2e)
+
+The suite in `tests/e2e/` runs against a running container, so start the image first
+(see above; any MySQL 8 database works, the entrypoint seeds it). Then:
+
+```sh
+cd tests/e2e
+npm ci
+npx playwright install chromium      # once
+BASE_URL=http://127.0.0.1:8080 npx playwright test
+```
+
+It covers every page (status, console errors, failed requests, broken images), member
+registration with photo upload, login/logout, commenting, product/news search and
+lightboxes, the contact form, admin protection and the admin create/edit/delete flow
+with uploads, and a phone-width pass (no horizontal overflow at 390 px and 360 px).
+Tests create their own records with unique names, so they can run repeatedly.
+
+To also test the sub-path deployment (how the live demo is served behind Caddy), start a
+second container with `-e BASE_PATH=/demo/progress_business` and point `PREFIX_UPSTREAM` at
+it. `proxy.js` then serves it under `http://127.0.0.1:19179/demo/progress_business/` and
+strips the prefix:
+
+```sh
+BASE_URL=http://127.0.0.1:8080 PREFIX_UPSTREAM=http://127.0.0.1:8081 npx playwright test
+```
+
+`npm run screenshots` (with `BASE_URL` and `SHOT_DIR`) saves full-page desktop and mobile
+screenshots of every page and state; it was used for the before/after comparison of the
+UI revamp. The same checks run in GitHub Actions on every pull request (the `e2e` job in `.github/workflows/build.yml`).

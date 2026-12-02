@@ -23,6 +23,11 @@
 	$stmt->execute();
 	$exists = $stmt->get_result()->fetch_assoc();
 
+	if (!csrf_valid()) {
+		flash('error', 'Your session expired, please post the comment again.');
+		redirect("news_detail.php?id_news=$id_news#comments");
+	}
+
 	if ($rowuser && $exists && $comment !== '') {
 		$comment = mb_substr($comment, 0, 2000, 'UTF-8');
 		$stmt = $koneksi->prepare("INSERT INTO news_comment_tbl 
@@ -30,6 +35,9 @@
 				VALUES (?,?,?,?,?,now())");
 		$stmt->bind_param('issss', $id_news, $rowuser['username'], $rowuser['email'], $rowuser['photo_member'], $comment);
 		$stmt->execute();
+		flash('success', 'Thanks! Your comment has been posted.');
+	} elseif ($comment === '') {
+		flash('error', 'Please write a comment before posting.');
 	}
 
-	redirect("news_detail.php?id_news=$id_news");
+	redirect("news_detail.php?id_news=$id_news#comments");

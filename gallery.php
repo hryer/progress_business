@@ -1,85 +1,48 @@
-<?php include_once __DIR__ . '/config/config.php'; ?>
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Gallery</title>
-<link href="css/style.css" rel="stylesheet" type="text/css">
-<link rel="stylesheet" href="lightbox/css/lightbox.css" type="text/css">
-</head>
+<?php
+include_once __DIR__ . '/config/config.php';
+include_once __DIR__ . '/inc/layout.php';
 
-<body>
-<div id="wrapper">
-  <div id="header">
-        
-           <div class="container">
-            <div id="container" clear:both;>
-<?php include __DIR__ . '/inc/header_login.php'; ?>
-        </div>
+// Portfolio pieces in images/image_gallery (file => caption).
+$items = [
+    'p1.jpg' => 'Restaurant identity letterpressed on kraft paper',
+    'p2.jpg' => 'Music store pattern illustration',
+    'p3.jpg' => 'Line-art portrait poster',
+    'p4.jpg' => '"Never stop learning" hand lettering',
+    'p5.jpg' => 'Design studio emblem foil stamp',
+    'p6.jpg' => 'Isometric city map for a tourism board',
+    'p7.jpg' => 'Mascot illustration for a kids brand',
+    'p8.jpg' => 'Tool icon sketches for a hardware chain',
+    'p9.jpg' => 'City skyline event poster',
+    'p10.jpg' => 'Product render of a black chronograph',
+    'p11.jpg' => 'Red letterpress business cards',
+    'p12.jpg' => 'Low-poly landscape for an annual report',
+    'p14.jpg' => 'Gold-foil business card for a studio',
+    'p15.jpg' => 'Pop-art portrait campaign visual',
+];
 
-           		<img id="logo" src="images/logo.png">
-                <div id="menu">
-                	<ul>
-                    <li class="nav1"><a href="index.php">HOME</a></li>
-                        <li class="nav2"><a href="news.php">NEWS</a></li>
-                        <li class="nav3"><a href="products.php">PRODUCTS</a></li>
-                        <li class="nav4"><a href="contact.php">CONTACT</a></li> 
-                        <li class="nav5"><a href="gallery.php">GALLERY</a></li>
-                    </ul>
-                </div>
-           </div>
-            
-     </div>
-   <!---------------------------------------- END HEADER -------------------------------->
-   <div id="greenLine"></div> 
-   <div id="content">
-        	<style>
-				.img_box { width:100%;} 
-				.img_box li { float:left;  overflow:hidden; margin:10px; height:200px; width:290px; border:1px solid red; }
-				.img_box li:hover { box-shadow:3px 3px 3px #CCCCCC;}
-        .img_box li img{ height:200px; border-radius:5px;}
-            </style>
-            <div class="container">
-               <ul class="img_box">
-               		<li><a class="" href="images/image_gallery/p1.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p1.jpg" /></a>
-                    </li>
-                    <li><a class="" href="images/image_gallery/p2.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p2.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p3.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p3.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p4.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p4.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p5.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p5.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p6.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p6.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p7.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p7.jpg" alt=""/></a></li>
-                    <li><a class="" href="images/image_gallery/p8.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p8.jpg" alt=""/></a></li>
-                    <li><a class="" href="images/image_gallery/p9.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p9.jpg" alt=""/></a></li>
-                    <li><a class="" href="images/image_gallery/p10.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p10.jpg" alt=""/></a></li>
-                    <li><a class="" href="images/image_gallery/p11.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p11.jpg" alt=""/></a></li>
-                    <li><a class="" href="images/image_gallery/p12.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p12.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p14.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p14.jpg" alt=""/></a></li>
-                    
-                    <li><a class="" href="images/image_gallery/p15.jpg" data-lightbox="example-set" data-title="Click the right half of the image to move forward."><img class="example-image" src="images/image_gallery/p15.jpg" alt=""/></a></li>
-                    
-               </ul>       
-         
-            </div><!--- END CONTENT WRAPPER -->
-            
-       </div> 
-<!--------------------------------------- END CONTENT CONTENT--------------------------->
-	   <div id="footer">
-        
-        	<div class="container">
-            	<p> Copyright &copy; Your Company All Right Reserved</p>
-            </div>
-        
-       </div>
-<!---------------------------------------- END FOOTER --------------------------------->
-</div>
-	<script src="lightbox/js/jquery-1.11.0.min.js"></script>
-	<script src="lightbox/js/lightbox.js"></script>
-</body>
-</html>
+page_start('Gallery', 'gallery', ['description' => 'Selected work from Progress Business Company projects.']);
+?>
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Gallery</p>
+    <h1>Selected work</h1>
+    <p>Brand, print and illustration pieces we produced with clients as part of their growth programmes. Select an image to view it larger.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container">
+    <ul class="gallery-grid">
+      <?php foreach ($items as $file => $caption) { $src = url('images/image_gallery/' . $file); ?>
+      <li class="gallery-item">
+        <a href="<?php echo e($src); ?>" data-lightbox="gallery" data-title="<?php echo e($caption); ?>">
+          <figure>
+            <img src="<?php echo e($src); ?>" alt="<?php echo e($caption); ?>" width="900" height="600" loading="lazy">
+            <figcaption><span><?php echo e($caption); ?></span><?php echo icon('zoom'); ?></figcaption>
+          </figure>
+        </a>
+      </li>
+      <?php } ?>
+    </ul>
+  </div>
+</section>
+<?php page_end();

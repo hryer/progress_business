@@ -81,6 +81,48 @@ if (!defined('PB_BOOTSTRAPPED')) {
         return $name;
     }
 
+    /** Per-session token for the public forms that change data (comments). */
+    function csrf_token(): string
+    {
+        if (empty($_SESSION['csrf_site'])) {
+            $_SESSION['csrf_site'] = bin2hex(random_bytes(16));
+        }
+        return $_SESSION['csrf_site'];
+    }
+
+    function csrf_valid(): bool
+    {
+        return !empty($_SESSION['csrf_site'])
+            && hash_equals($_SESSION['csrf_site'], (string) ($_POST['token'] ?? ''));
+    }
+
+    /** One-shot message shown on the next page ("success" | "error" | "info"). */
+    function flash(string $type, string $message): void
+    {
+        $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+    }
+
+    function take_flash(): ?array
+    {
+        $f = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+        return is_array($f) ? $f : null;
+    }
+
+    /** Only allow app-relative page links such as "news_detail.php?id_news=3" as a return target. */
+    function safe_next($next): string
+    {
+        $next = (string) $next;
+        return preg_match('~^[a-z_]+\.php(\?[A-Za-z0-9_=&%.\-]*)?$~', $next) ? $next : 'index.php';
+    }
+
+    /** Date like "26 Mar 2014". */
+    function nice_date($value): string
+    {
+        $t = strtotime((string) $value);
+        return $t ? date('j M Y', $t) : '';
+    }
+
     // Session: own cookie name and path so sibling demos on the same host don't clash.
     if (session_status() === PHP_SESSION_NONE) {
         session_name('PBSESSID');

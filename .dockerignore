@@ -3,5 +3,4 @@
 .dockerignore
 **/.DS_Store
 **/_notes
-images/image_gallery.rar
-lightbox/index.html
+tests
