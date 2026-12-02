@@ -45,7 +45,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=progress-business-web
 
   e2e:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
     runs-on: ubuntu-latest
