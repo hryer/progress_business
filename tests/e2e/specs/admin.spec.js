@@ -45,7 +45,7 @@ test('create, edit and delete an article', async ({ page }) => {
   const title = 'E2E article ' + Date.now();
 
   // Create, first without an image (validation), then with one.
-  await page.getByRole('link', { name: 'Add News' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Add News' }).click();
   await expect(page).toHaveURL(/form_add_news\.php/);
   await page.getByLabel(/Title/).fill(title);
   await page.getByLabel(/Article text/).fill('First paragraph.\n\nSecond paragraph.');

@@ -206,11 +206,11 @@ main { flex: 1 0 auto; }
 .btn-sm.btn-icon { min-width: 36px; }
 
 /* ---------- Forms --------------------------------------------------------- */
-.form-grid { display: grid; gap: var(--s-4); }
-.form-grid.cols-2 { grid-template-columns: 1fr; }
-@media (min-width: 640px) { .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } .form-grid .span-2 { grid-column: 1 / -1; } }
+.form-grid { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+.form-grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form-grid .span-2 { grid-column: 1 / -1; } }
 
-.field { display: grid; gap: var(--s-2); min-width: 0; }
+.field { display: grid; gap: var(--s-2); min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .field > label,
 .field > .label,
 fieldset.field > legend {
@@ -278,7 +278,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
   background: var(--surface);
 }
 .file-drop:focus-within { border-color: var(--green-600); box-shadow: 0 0 0 4px rgba(29, 114, 71, 0.18); }
-.file-drop input[type="file"] { font: inherit; font-size: var(--fs-sm); min-width: 0; max-width: 100%; }
+.file-drop input[type="file"] { font: inherit; font-size: var(--fs-sm); min-width: 0; max-width: 100%; flex: 1; }
 .file-drop input[type="file"]::file-selector-button {
   font: inherit; font-weight: 600; margin-right: var(--s-3);
   padding: 0.5rem 0.9rem; border-radius: var(--r-pill);

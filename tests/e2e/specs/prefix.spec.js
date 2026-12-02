@@ -38,7 +38,7 @@ test('member and admin flows keep the prefix', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(PREFIX + 'admin/news_admin\\.php'));
 
   const title = 'Prefix article ' + Date.now();
-  await page.getByRole('link', { name: 'Add News' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Add News' }).click();
   await page.getByLabel(/Title/).fill(title);
   await page.getByLabel(/Article text/).fill('Body text.');
   await page.locator('#images').setInputFiles(IMAGE);

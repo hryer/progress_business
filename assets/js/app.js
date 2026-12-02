@@ -82,19 +82,21 @@
       dlg.className = 'lightbox';
       dlg.setAttribute('aria-label', 'Image viewer');
       dlg.innerHTML =
-        '<figure><img alt=""><figcaption><span data-lb-title></span><span class="lb-count" data-lb-count></span></figcaption></figure>' +
+        '<figure><figcaption><span data-lb-title></span><span class="lb-count" data-lb-count></span></figcaption></figure>' +
         '<div class="lb-bar">' +
         '<button type="button" class="btn btn-sm" data-lb="prev">&larr; Previous</button>' +
         '<button type="button" class="btn btn-sm" data-lb="close">Close</button>' +
         '<button type="button" class="btn btn-sm" data-lb="next">Next &rarr;</button></div>';
       document.body.appendChild(dlg);
-      var img = dlg.querySelector('img');
+      // The <img> is added on first open so the page never holds an image without a src.
+      var img = document.createElement('img');
       var group = [];
       var index = 0;
 
       function show(i) {
         index = (i + group.length) % group.length;
         var a = group[index];
+        if (!img.parentNode) dlg.querySelector('figure').prepend(img);
         img.src = a.getAttribute('href');
         img.alt = a.getAttribute('data-title') || '';
         dlg.querySelector('[data-lb-title]').textContent = a.getAttribute('data-title') || '';

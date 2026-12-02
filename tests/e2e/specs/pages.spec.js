@@ -21,7 +21,8 @@ for (const p of NOT_FOUND_PAGES) {
     const res = await page.goto(p);
     expect(res?.status()).toBe(404);
     await expect(page.locator('h1')).toContainText('not found');
-    expect(problems).toEqual([]);
+    // The browser logs the 404 status of the document itself; nothing else may fail.
+    expect(problems.filter((m) => !/status of 404/.test(m))).toEqual([]);
   });
 }
 

@@ -1,0 +1,68 @@
+# Pull-request checks: PHP lint, Docker build, and the Playwright e2e suite against the
+# built image (root path and the /demo/progress_business sub path behind a proxy).
+name: Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP syntax check
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app php:8.3-cli \
+            sh -c 'find . -name "*.php" -not -path "./.git/*" -not -path "./tests/*" -print0 | xargs -0 -n1 php -l >/dev/null'
+
+      - name: Build image
+        run: docker build -t progress-business:test .
+
+      - name: Start MySQL and the app (root path on :8080, sub path on :8081)
+        run: |
+          docker network create pb
+          docker run -d --name mysql --network pb \
+            -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=progress_business \
+            -e MYSQL_USER=pb -e MYSQL_PASSWORD=pb mysql:8.4
+          for i in $(seq 1 60); do docker exec mysql mysqladmin ping -h127.0.0.1 -upb -ppb --silent && break; sleep 2; done
+          common="--network pb -e DB_HOST=mysql -e DB_NAME=progress_business -e DB_USER=pb -e DB_PASSWORD=pb --read-only --tmpfs /tmp"
+          docker run -d --name web $common -p 127.0.0.1:8080:8080 -e BASE_PATH= -e APP_URL=http://127.0.0.1:8080 progress-business:test
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/index.php >/dev/null && break; sleep 2; done
+          docker run -d --name web-prefix $common -p 127.0.0.1:8081:8080 -e BASE_PATH=/demo/progress_business -e APP_URL=http://127.0.0.1:19179 progress-business:test
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8081/healthz >/dev/null && break; sleep 2; done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run e2e suite
+        working-directory: tests/e2e
+        env:
+          BASE_URL: http://127.0.0.1:8080
+          PREFIX_UPSTREAM: http://127.0.0.1:8081
+        run: npx playwright test
+
+      - name: Container logs
+        if: failure()
+        run: docker logs web; docker logs web-prefix
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: tests/e2e/test-results
+          retention-days: 7
