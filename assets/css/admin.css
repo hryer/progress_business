@@ -67,7 +67,7 @@ body.admin { background: var(--paper); }
 .admin-main:focus { outline: none; }
 
 @media (min-width: 1024px) {
-  .admin-shell { grid-template-columns: 264px minmax(0, 1fr); }
+  .admin-shell { grid-template-columns: 264px minmax(0, 1fr); background: linear-gradient(90deg, var(--ink-900) 264px, transparent 264px); }
   .admin-side { height: 100vh; display: flex; flex-direction: column; }
   .admin-side-top { padding: var(--s-4) var(--s-5); }
   .admin-side .nav-toggle { display: none; }
@@ -187,7 +187,9 @@ body.admin { background: var(--paper); }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-5); }
 
 /* ---------- Article editor (Meetup-style: form left, image + actions right) - */
-.editor { display: grid; gap: var(--s-5); }
+.editor { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
+.editor > *, .editor-side > * { min-width: 0; }
+.file-drop-stack input[type="file"] { width: 100%; }
 @media (min-width: 1024px) { .editor { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
 .editor-side { display: grid; gap: var(--s-4); }
 @media (min-width: 1024px) { .editor-side { position: sticky; top: var(--s-5); } }

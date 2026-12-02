@@ -403,7 +403,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 }
 .brand:hover { color: #fff; }
 .brand-mark { color: var(--ink-700); width: 34px; height: 34px; flex: none; }
-.brand-text { display: grid; line-height: 1.05; }
+.brand-text { display: grid; gap: 3px; line-height: 1.1; }
 .brand-name { font-family: var(--font-display); font-weight: 650; font-size: 1.2rem; letter-spacing: -0.01em; }
 .brand-sub { font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-dark-muted); font-weight: 600; }
 

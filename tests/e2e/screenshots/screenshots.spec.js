@@ -17,10 +17,8 @@ const fs = require('fs');
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'shots');
 
 async function loginMember(page) {
-  await page.request.post('process/login_submit.php', {
-    form: { username: 'demo', password: 'demo123' },
-    maxRedirects: 0,
-  });
+  // Follows the redirect so a one-shot "welcome" message is consumed before the shot.
+  await page.request.post('process/login_submit.php', { form: { username: 'demo', password: 'demo123' } });
 }
 
 async function loginAdmin(page) {
@@ -62,9 +60,22 @@ const SHOTS = [
     id: 'member-login-failed',
     run: async (page) => {
       await page.goto('index.php');
+      // Old UI: login form in the header. New UI: a "Log in" link to login.php.
+      if (!(await page.locator('input[name=username]').first().isVisible())) await page.goto('login.php');
       await page.locator('input[name=username]').first().fill('demo');
       await page.locator('input[name=password]').first().fill('wrong-password');
       await page.locator('input[name=password]').first().press('Enter');
+      await page.waitForLoadState('load');
+    },
+  },
+  // States added by the revamp (no equivalent page in the old UI).
+  { id: 'login', path: 'login.php' },
+  {
+    id: 'contact-errors',
+    run: async (page) => {
+      await page.goto('contact.php');
+      await page.locator('#form_contact input[name=email]').fill('not-an-email');
+      await page.locator('#form_contact [type=submit]').click();
       await page.waitForLoadState('load');
     },
   },
@@ -79,6 +90,16 @@ const SHOTS = [
   { id: 'admin-news-page-2', role: 'admin', path: 'admin/news_admin.php?page=2' },
   { id: 'admin-add-news', role: 'admin', path: 'admin/form_add_news.php' },
   { id: 'admin-edit-news', role: 'admin', path: 'admin/form_edit_news.php?id_news=1' },
+  { id: 'admin-add-news-error', role: 'admin', path: 'admin/form_add_news.php?error=images' },
+  {
+    id: 'admin-delete-confirm',
+    role: 'admin',
+    path: 'admin/news_admin.php',
+    run: async (page) => {
+      await page.locator('form[data-confirm] [type=submit]').first().click();
+      await page.waitForTimeout(300);
+    },
+  },
 ];
 
 test.describe.configure({ mode: 'serial' });
