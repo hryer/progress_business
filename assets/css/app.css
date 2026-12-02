@@ -638,7 +638,20 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 .meta span { display: inline-flex; align-items: center; gap: 6px; }
 .news-card .read { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; font-size: var(--fs-sm); color: var(--green-600); }
 
-/* Featured layout on the first news page (after Mural's blog): the lead story
+/* Phones: after the lead story, articles become compact rows with a small
+   thumbnail, title and date (after Symbolic's news list on Mobbin). */
+@media (max-width: 699px) {
+  .news-grid { gap: var(--s-3); }
+  .news-grid .news-card:not(:first-child) { flex-direction: row; align-items: stretch; }
+  .news-grid .news-card:not(:first-child) .thumb { flex: none; width: 108px; aspect-ratio: auto; }
+  .news-grid .news-card:not(:first-child) .body { padding: var(--s-3) var(--s-4); gap: var(--s-2); justify-content: center; }
+  .news-grid .news-card:not(:first-child) h2,
+  .news-grid .news-card:not(:first-child) h3 { font-size: var(--fs-base); line-height: 1.3; order: -1; }
+  .news-grid .news-card:not(:first-child) p,
+  .news-grid .news-card:not(:first-child) .read { display: none; }
+}
+
+/* Featured layout on the first news page: the lead story
    takes two columns and two rows, the next two stack beside it. */
 @media (min-width: 1024px) {
   .news-grid.has-featured .news-card:first-child { grid-column: span 2; grid-row: span 2; }
@@ -693,6 +706,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
   background: linear-gradient(180deg, #fff, var(--paper));
   border-bottom: 1px solid var(--line);
 }
+@media (max-width: 639px) { .product-card .media { aspect-ratio: 16 / 10; } .product-grid { gap: var(--s-4); } }
 .product-card .media img { width: 100%; height: 100%; object-fit: contain; padding: var(--s-5); mix-blend-mode: multiply; }
 .product-card .media .zoom {
   position: absolute; right: var(--s-3); bottom: var(--s-3);
