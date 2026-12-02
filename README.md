@@ -75,4 +75,4 @@ BASE_URL=http://127.0.0.1:8080 PREFIX_UPSTREAM=http://127.0.0.1:8081 npx playwri
 
 `npm run screenshots` (with `BASE_URL` and `SHOT_DIR`) saves full-page desktop and mobile
 screenshots of every page and state; it was used for the before/after comparison of the
-UI revamp. The same checks run in GitHub Actions on every pull request (`.github/workflows/test.yml`).
+UI revamp. The same checks run in GitHub Actions on every pull request (the `e2e` job in `.github/workflows/build.yml`).
