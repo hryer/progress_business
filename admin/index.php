@@ -1,53 +1,64 @@
-<?php include_once __DIR__ . '/../config/config.php';
-	if (!empty($_SESSION['admin'])) { redirect('admin/news_admin.php'); } ?>
-<!doctype html>
-<html>
-<head>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<title> Login Admin | Progress Business</title>
-<link rel="stylesheet" type="text/css" href="css/login.css" media="screen" />
-<style>
-#main .demo_login{ margin: 0 0 8px 0; border-radius: 5px; overflow: hidden; border: 1px solid #b7d98f; }
-#main .demo_login p{ margin: 0; font-size: 12px; line-height: 1.6; }
-#main .demo_login button{ margin-left: 4px; font-size: 11px; padding: 1px 6px; cursor: pointer; }
-</style>
-</head>
-<body>
-<div class="wrap">
-	<div id="content">
-		<div id="main">
-			<div class="n_ok demo_login">
-				<p><strong>Demo</strong> admin account &mdash; username <strong>admin</strong>, password <strong>admin123</strong>
-				<button type="button" id="demo_fill">Fill login form</button></p>
-			</div>
-			<div class="full_w">
-				<form action="process/login_admin.php" method="post" id="admin_login">
-					<label for="login">Username:</label>
-					<input id="login" name="username" class="text" required />
-					<label for="pass">Password:</label>
-					<input id="pass" name="password" type="password" class="text" required />
-					<div class="sep">
-						<?php if(isset($_GET['error1']))
-						{echo "<p style='color:red; font-size:14px; text-align:center;'>Maaf Username / Password Yang Anda Masukan Salah</p>";
-						}else if(isset($_GET['error2'])){
-							echo "<p style='color:red; font-size:14px; text-align:center;'>Silahkan login terlebih dahulu</p>";
-							}
-						 ?>
-						
-                    </div>
-					<button type="submit" class="ok">Login</button>
-				</form>
-			</div>
-			<div class="footer">&raquo; <a href="../index.php">Progress Business</a> | Admin Panel</div>
-		</div>
-	</div>
-</div>
+<?php
+include_once __DIR__ . '/../config/config.php';
+if (!empty($_SESSION['admin'])) {
+    redirect('admin/news_admin.php');
+}
+include_once __DIR__ . '/inc/layout.php';
 
-<script>
-document.getElementById('demo_fill').onclick = function () {
-	document.getElementById('login').value = 'admin';
-	document.getElementById('pass').value = 'admin123';
-};
-</script>
+$failed = isset($_GET['error1']);
+$required = isset($_GET['error2']);
+$loggedOut = isset($_GET['logged_out']);
+
+admin_head('Admin log in', 'admin-auth');
+?>
+<main class="auth-split" id="main" tabindex="-1">
+  <section class="auth-split-form">
+    <a class="brand brand-dark" href="<?php echo e(url('index.php')); ?>">
+      <?php echo brand_mark(); ?>
+      <span class="brand-text"><span class="brand-name">Progress</span><span class="brand-sub">Admin panel</span></span>
+    </a>
+    <div class="auth-split-body">
+      <h1>Sign in to the admin panel</h1>
+      <p class="sub">Manage the news articles published on the Progress Business website.</p>
+      <?php
+      if ($failed) {
+          alert('error', 'The username or password you entered is incorrect.');
+      } elseif ($required) {
+          alert('warning', 'Please sign in first to open the admin panel.');
+      } elseif ($loggedOut) {
+          alert('info', 'You have been signed out.');
+      }
+      ?>
+      <div class="demo-box">
+        <span><strong>Demo</strong> admin account: username <code>admin</code>, password <code>admin123</code></span>
+        <button class="btn btn-sm" type="button" id="demo_fill" data-fill='{"#login":"admin","#pass":"admin123"}'>Fill login form</button>
+      </div>
+      <form action="process/login_admin.php" method="post" id="admin_login" class="form-grid">
+        <div class="field">
+          <label for="login">Username</label>
+          <input id="login" type="text" name="username" autocomplete="username" required<?php echo $failed ? ' aria-invalid="true"' : ''; ?>>
+        </div>
+        <div class="field">
+          <label for="pass">Password</label>
+          <input id="pass" type="password" name="password" autocomplete="current-password" required<?php echo $failed ? ' aria-invalid="true"' : ''; ?>>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block"><?php echo icon('log-in'); ?> Sign in</button>
+      </form>
+      <p class="switch"><a href="<?php echo e(url('index.php')); ?>"><?php echo icon('arrow-left'); ?> Back to the website</a></p>
+    </div>
+  </section>
+  <aside class="auth-split-panel" aria-label="About the admin panel">
+    <p class="eyebrow">Progress Business</p>
+    <p class="display">Keep the newsroom fresh.</p>
+    <ul class="checks on-dark">
+      <li><?php echo icon('check'); ?> Publish articles with a cover image</li>
+      <li><?php echo icon('check'); ?> Edit titles, text and images at any time</li>
+      <li><?php echo icon('check'); ?> Remove an article together with its comments</li>
+    </ul>
+    <div class="mini-table" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </aside>
+</main>
 </body>
 </html>

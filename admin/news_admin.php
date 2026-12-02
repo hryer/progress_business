@@ -62,7 +62,7 @@ admin_start('News', 'news');
               <img src="../news_images/<?php echo e($rownews['images']); ?>" alt="" width="72" height="56" loading="lazy">
               <div>
                 <strong><?php echo e($rownews['title']); ?></strong>
-                <small>#<?php echo $id; ?> · <?php echo e(nice_date($rownews['createdate'])); ?>, <?php echo e(date('H:i', strtotime($rownews['createdate']))); ?></small>
+                <small>#<?php echo $id; ?> · <?php echo e(nice_date($rownews['createdate'])); ?>, <?php echo e(date('H:i', strtotime($rownews['createdate']))); ?><span class="cell-comments"> · <?php echo (int) $rownews['comments']; ?> comment<?php echo (int) $rownews['comments'] === 1 ? '' : 's'; ?></span></small>
               </div>
             </div>
           </td>
